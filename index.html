@@ -100,7 +100,11 @@ th{color:var(--mu);font-weight:500}
  main{grid-template-columns:minmax(0,1fr)}
  #chartWrap{height:64vh}
  aside{border-left:0;border-top:1px solid var(--ln)}
- .hud{margin-left:0}
+ .hud{display:none}
+ .seg button{flex:none}
+ .tg{flex-wrap:wrap;border:0;gap:4px}
+ .tg button{border:1px solid var(--ln)!important;border-radius:7px!important;padding:4px 8px}
+ header{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
@@ -751,7 +755,10 @@ function draw(){
  const line2=[];if(cfg.vwap&&b.vw!=null)line2.push(['VWAP '+fmtP(b.vw),C.vi]);if(cfg.ema&&b.e9!=null)line2.push(['EMA9 '+fmtP(b.e9),C.e9],['EMA21 '+fmtP(b.e21),C.e21]);if(cfg.vp&&vp)line2.push(['POC '+fmtP(vp.poc),C.acc],['VA '+fmtP(vp.val)+'–'+fmtP(vp.vah),C.mu]);
  const line3=[];if(cfg.ew&&ew&&ew.cnt)line3.push([`Elliott (swings ≥ ${ew.k}× ATR): ${ew.cnt.sg>0?'up':'down'}trend count, ${ew.cnt.stage}`,C.acc]);else if(cfg.ew&&ew)line3.push(['Elliott: no valid count on screen yet',C.mu]);
  if(cfg.heat)line3.push(['Heatmap: brighter = more resting orders',C.mu]);
- let ly=18;for(const ln of[items,line2,line3]){if(!ln.length)continue;let x=10;const wsum=ln.reduce((a,[t])=>a+g.measureText(t).width+14,0);g.fillStyle='rgba(10,13,19,.75)';g.fillRect(4,ly-13,wsum+8,19);for(const[t,c]of ln){g.fillStyle=c;g.fillText(t,x,ly);x+=g.measureText(t).width+14}ly+=20}
+ if(plotW<520){g.font='11.5px Inter,sans-serif';if(line3.length>1)line3.pop();if(line3[0]&&ew&&ew.cnt)line3[0][0]=`Elliott: ${ew.cnt.sg>0?'up':'down'}trend, ${ew.cnt.stage}`}
+ let ly=18;const maxX=plotW-8;
+ for(const ln of[items,line2,line3]){if(!ln.length)continue;let x=10;
+  for(const[t,c]of ln){const w=g.measureText(t).width;if(x>10&&x+w>maxX){ly+=19;x=10}g.fillStyle='rgba(10,13,19,.78)';g.fillRect(x-5,ly-13,w+12,19);g.fillStyle=c;g.fillText(t,x,ly);x+=w+12}ly+=20}
  if(!full&&cfg.fp&&bw<58){g.fillStyle=C.mu;g.font='11.5px Inter,sans-serif';g.fillText('Zoom in (+ or scroll) to read footprint numbers',10,pH-10)}
  stat.rms=stat.rms*.9+(performance.now()-t0)*.1;stat.frames++;
 }
