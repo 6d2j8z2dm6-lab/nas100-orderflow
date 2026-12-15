@@ -45,6 +45,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .sess{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--ln);color:var(--mu)}
 .sess.open{color:var(--up);border-color:rgba(31,200,160,.4)}
 .sess.off{color:var(--acc);border-color:rgba(255,181,71,.4)}
+.pbseg{width:max-content;margin-bottom:10px}
+.pbt{font-size:18px;font-weight:700;line-height:1.2}
+.pbm{height:7px;border-radius:4px;background:#1d2535;overflow:hidden;margin:7px 0 4px}.pbm i{display:block;height:100%;border-radius:4px}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;padding:6px 0;font-size:13.5px;border-top:1px solid var(--ln)}
+.ck .ic{font-weight:700;text-align:center;font-size:14px}.ck small{display:block;color:var(--mu);font-size:12px;margin-top:1px}
+.ck.ok .ic{color:var(--up)}.ck.pt .ic{color:var(--acc)}.ck.no .ic{color:var(--dn)}.ck.na{opacity:.5}
+.pbx{margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--pn2);border:1px solid var(--ln)}
 .warn{margin-top:10px;padding:9px 11px;border-radius:8px;background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3);font-size:13px;color:#f2d3a0}
 .mtf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mtf div{border:1px solid var(--ln);border-radius:8px;padding:7px 8px;background:var(--pn2);font-size:12.5px}
@@ -152,6 +159,9 @@ th{color:var(--mu);font-weight:500}
     <div class="gl"><span>Sellers in control</span><span>Balanced</span><span>Buyers in control</span></div>
     <div id="sessWarn"></div>
    </section>
+   <section><h3>Playbook <span class="mu">live trade checklist</span></h3>
+    <div class="seg pbseg" id="pbSeg"><button data-d="auto">Auto</button><button data-d="long">Long</button><button data-d="short">Short</button></div>
+    <div id="pb"><div class="mu">Warming up…</div></div></section>
    <section><h3>Higher timeframes <span class="mu">trend</span></h3><div class="mtf" id="mtf"><div class="mu">Loading…</div></div></section>
    <section><h3>What's driving it <span class="mu">−100 … +100</span></h3><div class="rows" id="biasRows"></div></section>
    <section><h3>Positioning <span class="mu">open interest, last 15 bars</span></h3><div id="oiRead" class="mu">Collecting open interest…</div></section>
@@ -203,6 +213,7 @@ th{color:var(--mu);font-weight:500}
   </div>
   <div class="tab learn" id="t-learn">
    <section>
+    <h4>Playbook checklist</h4><p>Ticks off, live, the things worth having on your side before a trade: market open, higher timeframes, price near support or resistance, aggressive flow, CVD, a stacked zone, open interest, the score, a recent signal, not chasing, and reward vs risk. ✓ = yes, ½ = partly, ✗ = no. Auto shows whichever side lines up better; tap Long or Short to check a specific idea. It also shows where the idea is wrong (nearest level against you) and the first level in the way. When 75%+ lines up it fires a Playbook alert, and the Stats tab tracks how those alerts work out. It's a checklist, not a guarantee.</p>
     <h4>The verdict at the top</h4><p>One read of the market, combining five things below into a score from −100 to +100. Above +25 buyers are pushing, below −25 sellers are. In between it is two-sided — be careful chasing.</p>
     <h4><span class="sw" style="background:var(--up)"></span>Footprint (zoom in)</h4><p>Each candle split into price rows. Left number = contracts sold aggressively at that price, right = bought aggressively. A bright number is an imbalance: one side traded 3× more than the other diagonally. Three or more in a row form a shaded zone that often acts as support or resistance. Yellow box = the bar's busiest price.</p>
     <h4>Delta &amp; CVD (lower panes)</h4><p>Delta = aggressive buys minus sells in each bar. CVD adds those up over time. Price rising with CVD rising is healthy. Price making a new high while CVD doesn't is a warning (divergence, marked D).</p>
@@ -244,10 +255,11 @@ const RULES=[
  {k:'bias',n:'Bias threshold',d:'Overall score crosses ±40'},
  {k:'ema',n:'EMA 9/21 cross',d:'Short-term momentum flips'},
  {k:'ew',n:'Elliott wave events',d:'Wave 3 starts or a 5-wave move completes'},
+ {k:'pb',n:'Playbook setup',d:'The live checklist reaches 75%+ for a long or short'},
  {k:'big',n:'Large prints',d:'A single aggressive order above the size in Setup'},
  {k:'price',n:'Price alerts',d:'Your levels below'}];
-const SIGN={absorb:'A',stack:'S',div:'D',vwap:'V',bias:'B',ema:'X',ew:'E'};
-const DEF={coin:'xyz:XYZ100',tf:'1m',row:5,fp:true,heat:true,vp:true,vwap:true,ew:true,bub:true,sig:true,ema:true,lv:true,oi:true,ewK:3,imb:3,biasT:40,big:100000,hor:5,vwA:'ny',sound:true,notify:false,rules:{absorb:true,stack:true,div:true,vwap:false,bias:true,ema:false,ew:true,big:true,price:true},breadth:Object.keys(WEIGHTS),pa:[]};
+const SIGN={absorb:'A',stack:'S',div:'D',vwap:'V',bias:'B',ema:'X',ew:'E',pb:'P'};
+const DEF={coin:'xyz:XYZ100',tf:'1m',row:5,fp:true,heat:true,vp:true,vwap:true,ew:true,bub:true,sig:true,ema:true,lv:true,oi:true,ewK:3,imb:3,biasT:40,big:100000,hor:5,vwA:'ny',pbDir:'auto',sound:true,notify:false,rules:{absorb:true,stack:true,div:true,vwap:false,bias:true,ema:false,ew:true,pb:true,big:true,price:true},breadth:Object.keys(WEIGHTS),pa:[]};
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('of.cfg')||'{}'))}catch(e){cfg={...DEF}}
 cfg.rules=Object.assign({},DEF.rules,cfg.rules||{});
 const save=()=>{try{localStorage.setItem('of.cfg',JSON.stringify(cfg))}catch(e){}};
@@ -637,6 +649,59 @@ async function loadMTF(){const IV={'5m':3e5,'15m':9e5,'1h':36e5,'4h':144e5},out=
   let e9=cl[0],e21=cl[0];for(const c of cl){e9+=(c-e9)*.2;e21+=(c-e21)*(2/22)}const c=cl[cl.length-1];out[iv]={dir:e9>e21&&c>e21?1:e9<e21&&c<e21?-1:0,chg:c-cl[Math.max(0,cl.length-13)]}}catch(e){}}
  if(coin===cfg.coin){mtf=out;renderMTF()}}
 function renderMTF(){const ks=Object.keys(mtf);$('mtf').innerHTML=ks.length?ks.map(k=>{const x=mtf[k];return`<div><span class="mu">${k}</span><b class="${x.dir>0?'up':x.dir<0?'dn':'mu'}">${x.dir>0?'↑ Up':x.dir<0?'↓ Down':'→ Mixed'}</b><span class="mu num">${x.chg>=0?'+':''}${fmtP(x.chg)}</span></div>`}).join(''):'<div class="mu">Loading…</div>'}
+
+// ---------- playbook ----------
+let pbPrev={};
+function keyLv(){const n=bars.length;if(!n)return[];const lst=bars[n-1],L=[];
+ if(lst.vw!=null){L.push(['VWAP',lst.vw]);if(lst.sd>0)L.push(['VWAP +1σ',lst.vw+lst.sd],['VWAP −1σ',lst.vw-lst.sd],['VWAP +2σ',lst.vw+2*lst.sd],['VWAP −2σ',lst.vw-2*lst.sd])}
+ if(vpC)L.push(['Point of control',vpC.poc],['Value area high',vpC.vah],['Value area low',vpC.val]);
+ L.push(["Today's high",lvl.dh],["Today's low",lvl.dl],['Session open',lvl.open],['Prior day high',lvl.pdh],['Prior day low',lvl.pdl],['Prior day close',lvl.pdc]);
+ if(lvl.ibh!=null){L.push(['IB high',lvl.ibh],['IB low',lvl.ibl]);if(lvl.ibDone){const R=lvl.ibh-lvl.ibl;L.push(['IB high 1.5× ext',lvl.ibh+R*.5],['IB low 1.5× ext',lvl.ibl-R*.5])}}
+ npocs.forEach(x=>L.push(['Naked POC',x.p]));
+ zones.filter(z=>!z.end).slice(-6).forEach(z=>L.push([z.dir>0?'Buy zone':'Sell zone',(z.lo+z.hi)/2]));
+ return L.filter(x=>x[1]!=null&&isFinite(x[1])).map(([n,p])=>({n,p}))}
+function pbEval(d){
+ const n=bars.length;if(!n||lastPx==null||!lvl.atr)return null;
+ const lst=bars[n-1],A=lvl.atr,I=[],add=(s,t,x)=>I.push({s,t,x}),up=d>0,side=up?'long':'short',lvs=keyLv(),dist=l=>Math.abs(l.p-lastPx),near=a=>a.sort((x,y)=>dist(x)-dist(y))[0];
+ if(cfg.coin.startsWith('xyz:')){const s=sessInfo(Date.now());add(s.open?'ok':'no','Market is open',s.open?'New York session: the most reliable order flow':'Nasdaq is closed: thinner, less reliable flow')}
+ const tv=Object.values(mtf);if(tv.length){const a=tv.filter(x=>x.dir===d).length,o=tv.filter(x=>x.dir===-d).length;add(a>=3?'ok':a>o?'pt':'no','Higher timeframes agree',`${a} of ${tv.length} point ${up?'up':'down'}`)}else add('na','Higher timeframes agree','Loading…');
+ const sup=near(lvs.filter(l=>up?l.p<=lastPx+A*.1:l.p>=lastPx-A*.1));
+ if(sup){const dd=dist(sup);add(dd<=A*.3?'ok':dd<=A*.7?'pt':'no',up?'Near support':'Near resistance',dd<=A*.7?`${sup.n} ${fmtP(sup.p)} is ${fmtP(dd)} pts ${sup.p<=lastPx?'below':'above'}`:`Nearest ${up?'support':'resistance'} (${sup.n}) is ${fmtP(dd)} pts away: between levels`)}else add('no',up?'Near support':'Near resistance','No level nearby');
+ const f=comp.flow;add(f==null?'na':f*d>=20?'ok':f*d>0?'pt':'no',`Aggressive ${up?'buyers':'sellers'} in control`,f==null?'Waiting for live bars':`Flow pressure ${f>0?'+':''}${f.toFixed(0)}`);
+ const cv=comp.cvd;add(cv==null?'na':cv*d>=15?'ok':cv*d>0?'pt':'no','CVD agrees',cv==null?'Needs a few live bars':`Last 10 bars: ${cv>0?'+':''}${cv.toFixed(0)}`);
+ const z=zones.filter(q=>!q.end&&q.dir===d&&Math.abs((q.lo+q.hi)/2-lastPx)<=A*1.5).slice(-1)[0];
+ add(z?'ok':'no',`Stacked ${up?'buy':'sell'} zone nearby`,z?`${fmtP(z.lo)}–${fmtP(z.hi)}`:'None within reach');
+ const oq=oiRead();if(!oq)add('na','Open interest confirms','Collecting open interest');else if(!oq.q)add('pt','Open interest confirms','Flat: no new positioning');
+ else add(oq.q===(up?'nl':'ns')?'ok':oq.q===(up?'ns':'nl')?'no':'pt','Open interest confirms',QN[oq.q][0]);
+ add(bias==null?'na':bias*d>=cfg.biasT?'ok':bias*d>=15?'pt':'no','Read score backs it',bias==null?'—':`Score ${bias>0?'+':''}${bias.toFixed(0)} (strong is ${up?'+':'−'}${cfg.biasT})`);
+ const br=comp.breadth;add(br==null?'na':br*d>=15?'ok':br*d>-15?'pt':'no','Big Nasdaq stocks agree',br==null?'Waiting for heavyweight trades':br*d>=15?`Net ${up?'buying':'selling'}`:br*d>-15?'Mixed':`Net ${up?'selling':'buying'}`);
+ const rs=sigs.filter(s=>s.dir===d&&s.type!=='pb'&&Date.now()-s.t<5*tfMs).slice(-1)[0];
+ add(rs?'ok':'no',`Recent ${side} signal`,rs?`${(RULES.find(r=>r.k===rs.type)||{}).n} at ${hm(rs.t)}`:'None in the last 5 bars');
+ let st='ok',sx='Not stretched';if(lst.vw!=null&&lst.sd>0){const zz=(lastPx-lst.vw)/lst.sd;if(zz*d>=2){st='no';sx=`${Math.abs(zz).toFixed(1)}σ ${up?'above':'below'} VWAP: chasing`}else if(zz*d>=1.5){st='pt';sx=`${Math.abs(zz).toFixed(1)}σ from VWAP: getting stretched`}else sx=`${Math.abs(zz).toFixed(1)}σ ${zz>=0?'above':'below'} VWAP`}
+ if(lst.rsi!=null&&(up?lst.rsi>75:lst.rsi<25)){st='no';sx+=` · RSI ${lst.rsi.toFixed(0)}`}
+ add(st,'Not chasing',sx);
+ const stop=near(lvs.filter(l=>up?l.p<lastPx-A*.15:l.p>lastPx+A*.15)),tgt=near(lvs.filter(l=>up?l.p>lastPx+A*.3:l.p<lastPx-A*.3));
+ let rr=null;if(stop&&tgt){rr=dist(tgt)/dist(stop);add(rr>=1.5?'ok':rr>=1?'pt':'no','Reward bigger than risk',`${rr.toFixed(1)} : 1 to the first level in the way`)}else add('na','Reward bigger than risk','No clear level on one side');
+ let sc=0,tot=0;for(const x of I){if(x.s==='na')continue;tot++;sc+=x.s==='ok'?1:x.s==='pt'?.5:0}
+ return{d,I,sc,tot,r:tot?sc/tot:0,stop,tgt,rr};
+}
+const half=x=>x<1?(x?'½':'0'):Math.floor(x)+(x%1?'½':'');
+function segPB(){for(const b of $('pbSeg').children)b.classList.toggle('on',b.dataset.d===cfg.pbDir)}
+function renderPB(){
+ const L=pbEval(1),S=pbEval(-1),el=$('pb');if(!L||!S){el.innerHTML='<div class="mu">Warming up…</div>';return}
+ for(const P of[L,S]){const pr=pbPrev[P.d];if(pr!=null&&pr<.75&&P.r>=.75&&P.tot>=8&&!replaying)signal('pb',P.d,lastPx,`Playbook: ${half(P.sc)} of ${P.tot} checks line up for a ${P.d>0?'long':'short'}`,bars[bars.length-1].t);pbPrev[P.d]=P.r}
+ const P=cfg.pbDir==='long'?L:cfg.pbDir==='short'?S:(L.r>S.r||(L.r===S.r&&(bias||0)>=0)?L:S),up=P.d>0,side=up?'long':'short',pc=P.r*100;
+ const col=pc>=75?(up?C.up:C.dn):pc>=55?C.acc:C.mu;
+ const ttl=pc>=75?`Strong ${side} setup`:pc>=55?`Some confluence for a ${side}`:`No edge for a ${side} right now`;
+ const sub=pc>=75?'Most checks line up. Still decide your exit before you enter.':pc>=55?'A few pieces are missing. Waiting for more usually pays.':'Too few checks line up. Patience is a position.';
+ const ic={ok:'✓',pt:'½',no:'✗',na:'–'};
+ const ex=[];if(P.stop)ex.push([`Idea is wrong ${up?'below':'above'}`,`${esc(P.stop.n)} ${fmtP(P.stop.p)} <span class="mu">(${fmtP(Math.abs(lastPx-P.stop.p))} pts)</span>`]);
+ if(P.tgt)ex.push(['First level in the way',`${esc(P.tgt.n)} ${fmtP(P.tgt.p)} <span class="mu">(${fmtP(Math.abs(P.tgt.p-lastPx))} pts)</span>`]);
+ el.innerHTML=`<div class="pbt" style="color:${col}">${ttl}</div><div class="mu" style="font-size:13px">${half(P.sc)} of ${P.tot} checks · ${sub}</div><div class="pbm"><i style="width:${pc.toFixed(0)}%;background:${col}"></i></div>`+
+  P.I.map(x=>`<div class="ck ${x.s}"><span class="ic">${ic[x.s]}</span><span>${esc(x.t)}<small>${esc(x.x)}</small></span></div>`).join('')+
+  (ex.length?`<div class="pbx"><dl class="kv" style="margin:0">${ex.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`:'')+
+  (cfg.pbDir==='auto'?`<div class="mu" style="font-size:12px;margin-top:6px">Auto: showing the side that lines up better (long ${(L.r*100).toFixed(0)}% · short ${(S.r*100).toFixed(0)}%).</div>`:'');
+}
 function setVerdict(big,sub,list,dir){$('verdict').innerHTML=`<div class="big ${dir>0?'up':dir<0?'dn':''}">${esc(big)}</div><div class="sub">${esc(sub)}</div>${list&&list.length?'<ul>'+list.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}`}
 function renderVerdict(){
  if(bias==null||!bars.length){setVerdict('Warming up…','Collecting live trades for the first bars');return}
@@ -726,6 +791,7 @@ $('imbSel').value=String(cfg.imb);$('imbSel').onchange=e=>{cfg.imb=+e.target.val
 $('ewSel').value=String(cfg.ewK);$('ewSel').onchange=e=>{cfg.ewK=+e.target.value;save();updEW(true);dirty=true};
 $('bigSel').value=String(cfg.big);$('bigSel').onchange=e=>{cfg.big=+e.target.value;save();dirty=true};
 $('symForm').onsubmit=e=>{e.preventDefault();const v=$('symIn').value.trim();if(v&&v!==cfg.coin){idbFlush();cfg.coin=v;save();start()}};
+$('pbSeg').onclick=e=>{const d=e.target.dataset&&e.target.dataset.d;if(!d)return;cfg.pbDir=d;save();segPB();renderPB()};segPB();
 $('histClr').onclick=async()=>{pendT=[];pendO=[];await idbClear();start()};
 $('brForm').onsubmit=e=>{e.preventDefault();const v=$('brIn').value.trim();if(v&&!cfg.breadth.includes(v)){cfg.breadth.push(v);save();startBreadth();$('brIn').value=''}};
 $('brT').onclick=e=>{const k=e.target.dataset.rm;if(k){cfg.breadth=cfg.breadth.filter(x=>x!==k);save();startBreadth()}};
@@ -937,7 +1003,7 @@ setInterval(()=>{
  if(bars.length&&!replaying&&lastPx!=null){const t0=bucket(Date.now()-400);if(t0>bars[bars.length-1].t){ensureBar(t0,lastPx);dirty=true}}
  for(const f of[...feeds,bFeed,rest].filter(Boolean)){f.mps=f.n-f.n0;f.n0=f.n}
  stat.fps=stat.frames;stat.frames=0;dirty=true;
- calcBias();renderVerdict();renderBias();renderHud();renderLevels();renderFeeds();renderOI();renderSess();
+ calcBias();renderVerdict();renderBias();renderHud();renderLevels();renderFeeds();renderOI();renderSess();renderPB();
  if(lastPx!=null){$('last').textContent=fmtP(lastPx);$('last').className=tickDir>=0?'up':'dn'}
  renderCtx();
 },1000);
