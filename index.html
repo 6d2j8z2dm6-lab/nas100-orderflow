@@ -46,6 +46,37 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .sess.open{color:var(--up);border-color:rgba(31,200,160,.4)}
 .sess.off{color:var(--acc);border-color:rgba(255,181,71,.4)}
 .pbseg{width:max-content;margin-bottom:10px}
+.pill{font-size:12.5px;padding:3px 11px;border-radius:999px;min-height:28px;color:var(--ink);white-space:nowrap}
+.pill.L{color:var(--up);border-color:rgba(31,200,160,.5);background:rgba(31,200,160,.08)}
+.pill.S{color:var(--dn);border-color:rgba(255,84,104,.5);background:rgba(255,84,104,.08)}
+.lyr{position:relative}
+.pop{position:absolute;top:calc(100% + 6px);right:0;z-index:20;background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;width:290px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.pop[hidden]{display:none}
+.pop button{text-align:left;color:var(--mu);background:transparent;border-color:transparent}
+.pop button::before{content:'○';display:inline-block;width:18px}
+.pop button.on{color:var(--ink);background:#1d2535}
+.pop button.on::before{content:'✓';color:var(--acc)}
+.pop .note{grid-column:1/-1;margin:4px 2px 0}
+#focusBtn.on,#lyrBtn[aria-expanded=true]{color:var(--acc);border-color:rgba(255,181,71,.5)}
+body.focus main{grid-template-columns:minmax(0,1fr)}
+body.focus aside{display:none}
+.scroll{overflow-x:auto}
+.ckg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+.setc{border:1px solid var(--ln);border-left:3px solid var(--up);border-radius:10px;padding:10px 12px;background:var(--pn2);margin-bottom:8px}
+.setc.S{border-left-color:var(--dn)}
+.setc .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14.5px}
+.setc .why{font-size:12.5px;color:#c4cbd8;margin-top:5px}
+.tagd{font:600 11px var(--mono);padding:2px 7px;border-radius:5px}
+.tagd.L{background:rgba(31,200,160,.15);color:var(--up)}.tagd.S{background:rgba(255,84,104,.15);color:var(--dn)}
+.lv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.lv3 div{background:var(--bg);border-radius:7px;padding:5px 8px}.lv3 span{display:block;font-size:11px;color:var(--mu)}.lv3 b{font:600 13.5px var(--mono)}
+.subh{font-size:12px;color:var(--mu);margin:12px 0 4px}
+.tr1{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--ln)}
+.curve{width:100%;height:auto;margin-top:10px;display:block}
+details.rl{border-top:1px solid var(--ln);padding:9px 0}
+details.rl summary{cursor:pointer;font-size:13.5px;font-weight:500}
+.kv2{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 10px;margin:9px 0 2px;font-size:13px}
+.kv2 dt{color:var(--mu)}.kv2 dd{margin:0;color:#c4cbd8}
 .pbt{font-size:18px;font-weight:700;line-height:1.2}
 .pbm{height:7px;border-radius:4px;background:#1d2535;overflow:hidden;margin:7px 0 4px}.pbm i{display:block;height:100%;border-radius:4px}
 .ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;padding:6px 0;font-size:13.5px;border-top:1px solid var(--ln)}
@@ -56,17 +87,18 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 .mtf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mtf div{border:1px solid var(--ln);border-radius:8px;padding:7px 8px;background:var(--pn2);font-size:12.5px}
 .mtf b{display:block;font-size:14px}
-#toast{position:absolute;left:50%;bottom:34px;transform:translate(-50%,6px);max-width:min(420px,calc(100% - 100px));background:rgba(16,20,28,.95);border:1px solid var(--ln);border-left:3px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:13px;opacity:0;transform:translateY(-6px);transition:.25s;pointer-events:none}
+#toast{position:absolute;left:50%;bottom:34px;transform:translate(-50%,6px);max-width:min(420px,calc(100% - 100px));background:rgba(16,20,28,.95);border:1px solid var(--ln);border-left:3px solid var(--acc);border-radius:8px;padding:8px 12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 aside{border-left:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;border-bottom:1px solid var(--ln)}
-.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mu);padding:10px 4px;min-height:42px;border-bottom:2px solid transparent}
+.tabs{display:flex;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:3;background:var(--pn)}
+.tabs button{flex:1 1 auto;border:0;border-radius:0;background:transparent;color:var(--mu);padding:10px 3px;font-size:13px;min-height:42px;border-bottom:2px solid transparent}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
 .tab{flex:1;overflow:auto;padding:4px 14px 18px;display:none}
 .tab.on{display:block}
 section{padding:12px 0;border-bottom:1px solid var(--ln)}
 section:last-child{border-bottom:0}
-h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
+h3{margin:0 0 9px;font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3 .mu,h3 button{text-transform:none;letter-spacing:0;font-weight:400;font-size:12px}
 .mu{color:var(--mu)}.up{color:var(--up)}.dn{color:var(--dn)}.ac{color:var(--acc)}
 .num{font-family:var(--mono)}
 .verdict{border-radius:10px;padding:12px 14px;background:var(--pn2);border:1px solid var(--ln)}
@@ -121,8 +153,8 @@ th{color:var(--mu);font-weight:500}
  aside{border-left:0;border-top:1px solid var(--ln)}
  .hud{display:none}
  .seg button{flex:none}
- .tg{flex-wrap:wrap;border:0;gap:4px}
- .tg button{border:1px solid var(--ln)!important;border-radius:7px!important;padding:4px 8px}
+ body.focus #chartWrap{height:calc(100svh - 8px)}
+ .pop{position:fixed;top:auto;left:8px;right:8px;width:auto}
  header{gap:8px}
  header>*{max-width:100%}
  .seg:not(.tg){overflow-x:auto}
@@ -135,10 +167,12 @@ th{color:var(--mu);font-weight:500}
  <div class="sym"><strong id="symName">NAS100</strong><span id="symSub">xyz:XYZ100 · Hyperliquid perpetual</span></div>
  <div class="px"><span id="last">—</span><span id="chg"></span></div>
  <span class="sess" id="sess">—</span>
+ <button class="pill" id="pill" title="Open the Setups tab">Playbook…</button>
  <div class="seg" id="tfSeg" aria-label="Timeframe"></div>
  <label class="sel">Row <select id="rowSel" aria-label="Footprint row size"></select></label>
- <div class="seg tg" id="tog" aria-label="Overlays"></div>
+ <div class="lyr"><button id="lyrBtn" aria-expanded="false" aria-controls="tog">Layers ▾</button><div class="pop" id="tog" hidden aria-label="Chart layers"></div></div>
  <button id="follow" class="on" title="Jump to live (End key)">Live</button>
+ <button id="focusBtn" title="Chart only (hide the side panel)">⛶ Focus</button>
  <div class="hud" id="hud"></div>
 </header>
 <main>
@@ -150,7 +184,7 @@ th{color:var(--mu);font-weight:500}
  </div>
  <aside>
   <div class="tabs" role="tablist">
-   <button data-t="flow" class="on">Read</button><button data-t="auto">Alerts</button><button data-t="stats">Stats</button><button data-t="setup">Setup</button><button data-t="learn">Learn</button>
+   <button data-t="flow" class="on">Read</button><button data-t="setups">Setups</button><button data-t="book">Book</button><button data-t="auto">Alerts</button><button data-t="stats">Stats</button><button data-t="setup" aria-label="Settings" title="Settings">⚙</button><button data-t="learn">Guide</button>
   </div>
   <div class="tab on" id="t-flow">
    <section>
@@ -166,6 +200,14 @@ th{color:var(--mu);font-weight:500}
    <section><h3>What's driving it <span class="mu">−100 … +100</span></h3><div class="rows" id="biasRows"></div></section>
    <section><h3>Positioning <span class="mu">open interest, last 15 bars</span></h3><div id="oiRead" class="mu">Collecting open interest…</div></section>
    <section><h3>Key levels</h3><dl class="kv" id="levels"></dl></section>
+  </div>
+  <div class="tab" id="t-setups">
+   <section><h3>Active setups <span class="mu">checked every bar close</span></h3><div id="setAct"><div class="mu">Loading…</div></div></section>
+   <section><h3>Backtest <span class="mu" id="btInfo"></span></h3><div id="btBox"></div></section>
+   <section><h3>Live record <span class="mu">this device</span></h3><div id="lvBox"></div></section>
+   <section><h3>How each strategy is set up</h3><div id="strRules"></div></section>
+  </div>
+  <div class="tab" id="t-book">
    <section><h3>Market</h3><dl class="kv" id="ctx"></dl></section>
    <section><h3>Order book <span class="mu">bids · price · asks</span></h3><div class="dom" id="dom"></div></section>
    <section><h3>Time &amp; sales <span class="mu">orders grouped</span></h3><div class="tape" id="tape"></div></section>
@@ -213,8 +255,10 @@ th{color:var(--mu);font-weight:500}
   </div>
   <div class="tab learn" id="t-learn">
    <section>
+    <h4>Setups tab: 7 strategies</h4><p>The page watches for seven well-known setups every bar during New York hours: opening range breakout, failed breakout (trapped traders), the 80% value area rule, VWAP trend pullback, absorption at a level, delta trap and stacked zone retest. Each comes with an exact entry, stop and target, drawn on the chart as green (target) and red (stop) zones, and announced as an alert. Open "How each strategy is set up" for the exact rules.</p>
+    <h4>Backtest and live record</h4><p>The four price-based setups are replayed over the last 17 days of 5-minute bars so you can see how each has really done on this market: number of trades, win rate and average result in R (units of risk: +2R means you made twice what the stop risked). The order-flow setups can't be tested on candles, so every live signal is tracked to its stop or target and saved as your own record. Small samples and no fees: use it to decide which setups deserve your trust, not as a promise.</p>
     <h4>Playbook checklist</h4><p>Ticks off, live, the things worth having on your side before a trade: market open, higher timeframes, price near support or resistance, aggressive flow, CVD, a stacked zone, open interest, the score, a recent signal, not chasing, and reward vs risk. ✓ = yes, ½ = partly, ✗ = no. Auto shows whichever side lines up better; tap Long or Short to check a specific idea. It also shows where the idea is wrong (nearest level against you) and the first level in the way. When 75%+ lines up it fires a Playbook alert, and the Stats tab tracks how those alerts work out. It's a checklist, not a guarantee.</p>
-    <h4>The verdict at the top</h4><p>One read of the market, combining five things below into a score from −100 to +100. Above +25 buyers are pushing, below −25 sellers are. In between it is two-sided — be careful chasing.</p>
+    <h4>The verdict at the top</h4><p>One read of the market, combining the things in “What's driving it” into a score from −100 to +100. Above +25 buyers are pushing, below −25 sellers are. In between it is two-sided — be careful chasing.</p>
     <h4><span class="sw" style="background:var(--up)"></span>Footprint (zoom in)</h4><p>Each candle split into price rows. Left number = contracts sold aggressively at that price, right = bought aggressively. A bright number is an imbalance: one side traded 3× more than the other diagonally. Three or more in a row form a shaded zone that often acts as support or resistance. Yellow box = the bar's busiest price.</p>
     <h4>Delta &amp; CVD (lower panes)</h4><p>Delta = aggressive buys minus sells in each bar. CVD adds those up over time. Price rising with CVD rising is healthy. Price making a new high while CVD doesn't is a warning (divergence, marked D).</p>
     <h4><span class="sw" style="background:var(--acc)"></span>Flow pressure (orange line in delta pane)</h4><p>Smoothed share of volume that was aggressive buying vs selling. Above the middle = buyers leaning in.</p>
@@ -256,10 +300,17 @@ const RULES=[
  {k:'ema',n:'EMA 9/21 cross',d:'Short-term momentum flips'},
  {k:'ew',n:'Elliott wave events',d:'Wave 3 starts or a 5-wave move completes'},
  {k:'pb',n:'Playbook setup',d:'The live checklist reaches 75%+ for a long or short'},
+ {k:'orb',n:'Setup: opening range breakout',d:'Close outside the first 15 minutes of the NY session'},
+ {k:'fail',n:'Setup: failed breakout',d:'A poke through a key level that closes back inside (trapped traders)'},
+ {k:'va80',n:'Setup: 80% rule',d:"Back inside yesterday's value area for two 30-minute periods"},
+ {k:'vwpb',n:'Setup: VWAP trend pullback',d:'Trend day pullback to VWAP that closes back with the trend'},
+ {k:'absl',n:'Setup: absorption at a level',d:'Heavy aggressive orders absorbed at a key level'},
+ {k:'trap',n:'Setup: delta trap',d:'Strong delta at a new extreme, then reversal through that bar'},
+ {k:'zret',n:'Setup: stacked zone retest',d:'Return to a stacked imbalance zone that holds'},
  {k:'big',n:'Large prints',d:'A single aggressive order above the size in Setup'},
  {k:'price',n:'Price alerts',d:'Your levels below'}];
-const SIGN={absorb:'A',stack:'S',div:'D',vwap:'V',bias:'B',ema:'X',ew:'E',pb:'P'};
-const DEF={coin:'xyz:XYZ100',tf:'1m',row:5,fp:true,heat:true,vp:true,vwap:true,ew:true,bub:true,sig:true,ema:true,lv:true,oi:true,ewK:3,imb:3,biasT:40,big:100000,hor:5,vwA:'ny',pbDir:'auto',sound:true,notify:false,rules:{absorb:true,stack:true,div:true,vwap:false,bias:true,ema:false,ew:true,pb:true,big:true,price:true},breadth:Object.keys(WEIGHTS),pa:[]};
+const SIGN={absorb:'A',stack:'S',div:'D',vwap:'V',bias:'B',ema:'X',ew:'E',pb:'P',orb:'O',fail:'F',va80:'8',vwpb:'W',absl:'L',trap:'T',zret:'R'};
+const DEF={coin:'xyz:XYZ100',tf:'1m',row:5,fp:true,heat:true,vp:true,vwap:true,ew:true,bub:true,sig:true,ema:true,lv:true,oi:true,ewK:3,imb:3,biasT:40,big:100000,hor:5,vwA:'ny',pbDir:'auto',sound:true,notify:false,rules:{absorb:true,stack:true,div:true,vwap:false,bias:true,ema:false,ew:true,pb:true,orb:true,fail:true,va80:true,vwpb:true,absl:true,trap:true,zret:true,big:true,price:true},breadth:Object.keys(WEIGHTS),pa:[]};
 let cfg;try{cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('of.cfg')||'{}'))}catch(e){cfg={...DEF}}
 cfg.rules=Object.assign({},DEF.rules,cfg.rules||{});
 const save=()=>{try{localStorage.setItem('of.cfg',JSON.stringify(cfg))}catch(e){}};
@@ -413,9 +464,9 @@ function notify(type,text,dir){
 const sigKey=()=>'of.sig.'+cfg.coin+'.'+cfg.tf;
 function loadSigs(){try{sigs=JSON.parse(localStorage.getItem(sigKey())||'[]')}catch(e){sigs=[]}}
 function saveSigs(){try{localStorage.setItem(sigKey(),JSON.stringify(sigs.slice(-1500)))}catch(e){}}
-function signal(type,dir,px,text,barT){
+function signal(type,dir,px,text,barT,ex){
  const k=type+dir;if(lastSig[k]&&barT-lastSig[k]<3*tfMs)return;lastSig[k]=barT;
- sigs.push({type,dir,px,t:Date.now(),barT,text,res:null});if(sigs.length>2000)sigs.splice(0,500);
+ sigs.push(Object.assign({type,dir,px,t:Date.now(),barT,text,res:null},ex||{}));if(sigs.length>2000)sigs.splice(0,500);
  saveSigs();notify(type,text,dir);renderSigs();
 }
 function evalSigs(){
@@ -426,7 +477,7 @@ function evalSigs(){
  if(ch){saveSigs();renderStats()}
 }
 function onBarClose(){
- const i=bars.length-2;if(i<2)return;compute();evalBar(i);evalSigs();updEW(false);calcNPOC();
+ const i=bars.length-2;if(i<2)return;compute();evalBar(i);evalSigs();updEW(false);calcNPOC();runLive(false);resolveSigR();
 }
 function evalBar(i){
  const b=bars[i],p=bars[i-1];
@@ -580,7 +631,7 @@ async function loadHist(){
   histEnd=now;bars=j.map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v,d:0,fv:0,n:k.n,lt:0,fp:null,est:true,ver:0}))}catch(e){}}
  for(const tr of trades)applyTrade(tr);
  for(const s of oiS)recOI(s.t,s.oi);
- replaying=false;compute();updEW(true);calcNPOC();zones=[];
+ replaying=false;compute();updEW(true);calcNPOC();zones=[];runLive(true);
 }
 async function loadSaved(){
  if(!idb)idb=await idbOpen();
@@ -597,7 +648,7 @@ function renderHist(){const n=trades.length;$('histInfo').textContent=!idb?'Savi
 let loadId=0;
 async function start(){
  const id=++loadId;feeds.forEach(f=>f.close());feeds=[];
- idbFlush();pendT=[];pendO=[];pendCoin=cfg.coin;trades=[];tidSet=new Set();tidQ=[];tape=[];bigs=[];heat=[];hMax=1;book={b:[],a:[]};zones=[];ew=null;ewKey='';lastSig={};startT=Date.now();lastPx=null;oiS=[];lastOiT=0;npocs=[];mtf={};pinI=-1;
+ idbFlush();pendT=[];pendO=[];pendCoin=cfg.coin;trades=[];tidSet=new Set();tidQ=[];tape=[];bigs=[];heat=[];hMax=1;book={b:[],a:[]};zones=[];ew=null;ewKey='';lastSig={};startT=Date.now();lastPx=null;oiS=[];lastOiT=0;npocs=[];mtf={};pinI=-1;bt=null;eng={T:[],S:[],X:[]};renderRecord();
  $('symName').textContent=symLabel();$('symSub').textContent=cfg.coin+' · Hyperliquid perpetual';$('symIn').value=cfg.coin;document.title=symShort()+' order flow';
  setVerdict('Loading…','Fetching market data');
  try{await loadMeta()}catch(e){setVerdict('Could not load '+cfg.coin,'Check the symbol in Setup, or your connection. '+e.message);return}
@@ -605,7 +656,7 @@ async function start(){
  renderRows();loadSigs();renderStats();renderSigs();renderSess();
  await loadSaved();if(id!==loadId)return;
  await loadHist();if(id!==loadId)return;
- view.off=6;view.man=false;startFeeds();dirty=true;loadMTF();
+ view.off=6;view.man=false;startFeeds();dirty=true;loadMTF();runBacktest();
 }
 async function changeTF(tf){cfg.tf=tf;tfMs=TFS[tf];save();renderTF();loadSigs();lastSig={};await loadHist();view.off=6;view.man=false;renderStats();renderSigs();dirty=true}
 
@@ -650,6 +701,126 @@ async function loadMTF(){const IV={'5m':3e5,'15m':9e5,'1h':36e5,'4h':144e5},out=
  if(coin===cfg.coin){mtf=out;renderMTF()}}
 function renderMTF(){const ks=Object.keys(mtf);$('mtf').innerHTML=ks.length?ks.map(k=>{const x=mtf[k];return`<div><span class="mu">${k}</span><b class="${x.dir>0?'up':x.dir<0?'dn':'mu'}">${x.dir>0?'↑ Up':x.dir<0?'↓ Down':'→ Mixed'}</b><span class="mu num">${x.chg>=0?'+':''}${fmtP(x.chg)}</span></div>`}).join(''):'<div class="mu">Loading…</div>'}
 
+let pbState=null;
+// ---------- strategy engine: live setups + backtest ----------
+const STR=[
+ {k:'orb',n:'Opening range breakout',L:'O',flow:false,rule:'Waits for the first 15 minutes of the New York session (9:30–9:45 ET) to set a range. The first bar that then closes outside that range is the entry. When live order flow is available, the bar’s delta must agree. Only until 11:30 ET, once a day.',stop:'Middle of the opening range',tgt:'The range width added beyond the breakout level',ev:'Very popular, but independent tests on Nasdaq futures found little or no edge on its own. Best taken only when the Playbook and higher timeframes agree.'},
+ {k:'fail',n:'Failed breakout (trapped traders)',L:'F',flow:false,rule:'Price pokes through a key level (prior day high/low, opening range, initial balance or the prior value area edge) by at least 0.1× ATR, but the bar closes back on the other side. Traders who chased the breakout are now trapped and their exits push price the other way.',stop:'Just beyond the poke (bar extreme + 0.1× ATR)',tgt:'VWAP if it is at least 1.5× the risk away, otherwise 2× the risk',ev:'A core auction-market idea: a price the market rejects often sends it back toward fair value.'},
+ {k:'va80',n:'80% rule (value area)',L:'8',flow:false,rule:'The session opens outside yesterday’s value area (the price range where 70% of yesterday’s volume traded), comes back inside, and two 30-minute periods in a row close inside it. The trade aims for the other side of the value area.',stop:'Outside the value area edge it re-entered (+0.25× ATR)',tgt:'The opposite edge of yesterday’s value area',ev:'Classic Market Profile rule. Despite the name, independent tests usually find it completes about 50–65% of the time.'},
+ {k:'vwpb',n:'VWAP trend pullback',L:'W',flow:false,rule:'On a trend day (16 of the last 20 bars closed on one side of VWAP and VWAP is sloping that way, at least 45 minutes into the session), price pulls back to VWAP and the bar closes back in the trend direction. When live order flow is available, the bar’s delta must agree.',stop:'Beyond VWAP or the bar extreme (+0.25× ATR)',tgt:'2× the risk',ev:'Joins a trend at fair value instead of chasing. Works on trend days, struggles in choppy two-sided days.'},
+ {k:'absl',n:'Absorption at a level',L:'L',flow:true,rule:'At a key level (prior day, opening range, initial balance, prior value area or the VWAP ±2σ bands), a bar with heavy aggressive selling (delta −25% or worse) still closes in its upper half and above the level: passive buyers are absorbing it. Mirror image at resistance.',stop:'Beyond the bar extreme (+0.15× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it can’t be backtested on candles. It is tracked live from now on.'},
+ {k:'trap',n:'Delta trap',L:'T',flow:true,rule:'A bar makes a new 20-bar high with strong aggressive buying (delta +30% or more), then the next bar closes below its low: those buyers are trapped. Mirror image at a low.',stop:'Beyond the trap bar extreme (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'},
+ {k:'zret',n:'Stacked zone retest',L:'R',flow:true,rule:'Price comes back into a stacked-imbalance zone at least 3 bars after it formed and closes back out of it in the zone’s direction, with delta agreeing.',stop:'Other side of the zone (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'}];
+const STRK=Object.fromEntries(STR.map(s=>[s.k,s]));
+const isLive=b=>!!(b.fp&&b.fv>0&&(!b.est||b.fv>=b.v*.5));
+let eng={T:[],S:[],X:[]},bt=null;
+function valueArea(B,i0,i1){let lo=Infinity,hi=-Infinity,V=0;for(let i=i0;i<=i1;i++){lo=Math.min(lo,B[i].l);hi=Math.max(hi,B[i].h)}
+ if(!(hi>lo))return null;const N=80,st=(hi-lo)/N,h=new Float64Array(N);
+ for(let i=i0;i<=i1;i++){const b=B[i],v=b.v||0;if(!v)continue;const a=Math.min(N-1,Math.floor((b.l-lo)/st)),z=Math.min(N-1,Math.floor((b.h-lo)/st)),per=v/(z-a+1);for(let q=a;q<=z;q++)h[q]+=per;V+=v}
+ if(!V)return null;let p=0;for(let q=1;q<N;q++)if(h[q]>h[p])p=q;let a=p,z=p,s=h[p];
+ while(s<V*.7&&(a>0||z<N-1)){const dn=a>0?h[a-1]:-1,up=z<N-1?h[z+1]:-1;if(up>=dn){z++;s+=up}else{a--;s+=dn}}
+ return{poc:lo+(p+.5)*st,vah:lo+(z+1)*st,val:lo+a*st}}
+function runEngine(B,tf,live){
+ const n=B.length,T=[],S=[],M=6e4,X=new Array(n);if(n<30||tf>9e5)return{T,S,X:[]};
+ let s=null,prev=null,atr=null;
+ for(let i=0;i<n;i++){const b=B[i];
+  const pc=i?B[i-1].c:b.o,tr=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));if(b.v>0||b.est)atr=atr==null?tr:atr+(tr-atr)/14;
+  const o=nyOpenT(b.t),dw=nyDow(o),rth=dw>=1&&dw<=5&&b.t>=o&&b.t<o+390*M;
+  if(rth&&(!s||s.o!==o)){if(s)prev=s;s={o,i0:i,i1:i,h:-Infinity,l:Infinity,orh:-Infinity,orl:Infinity,ibh:-Infinity,ibl:Infinity,open:b.o,prev,pv:0,v:0,pv2:0,f:{},blk:{}};s.va=prev?valueArea(B,prev.i0,prev.i1):null;S.push(s)}
+  if(!rth){X[i]={rth:false,atr};continue}
+  s.i1=i;s.h=Math.max(s.h,b.h);s.l=Math.min(s.l,b.l);const el=b.t-o;
+  if(el<15*M){s.orh=Math.max(s.orh,b.h);s.orl=Math.min(s.orl,b.l)}
+  if(el<60*M){s.ibh=Math.max(s.ibh,b.h);s.ibl=Math.min(s.ibl,b.l)}
+  const tq=(b.h+b.l+b.c)/3,v=b.v||0;s.pv+=tq*v;s.v+=v;s.pv2+=tq*tq*v;
+  const vw=s.v?s.pv/s.v:null,sd=s.v?Math.sqrt(Math.max(0,s.pv2/s.v-vw*vw)):0;
+  X[i]={rth:true,s,atr,vw,sd,el};
+  const A=atr;if(!A||i<2)continue;const left=(o+390*M-(b.t+tf))/M;if(left<15)continue;
+  const fl=live&&isLive(b),dr=fl?b.d/b.fv:0;
+  const add=(k,dir,sl,tg,why)=>{const e=b.c,r=Math.abs(e-sl);if(!(r>=A*.15&&r<=A*4)||(sl-e)*dir>=0||(tg-e)*dir<=r*.5)return false;T.push({k,dir,i,t:b.t,e,sl,tp:tg,why,risk:r,s,live:fl});return true};
+  const L=[];if(s.prev)L.push(['prior day high',s.prev.h],['prior day low',s.prev.l]);
+  if(el>=15*M&&isFinite(s.orh))L.push(['opening range high',s.orh],['opening range low',s.orl]);
+  if(el>=60*M&&isFinite(s.ibh))L.push(['initial balance high',s.ibh],['initial balance low',s.ibl]);
+  if(s.va)L.push(['prior value area high',s.va.vah],['prior value area low',s.va.val]);
+  // 1 opening range breakout
+  if(el>=15*M&&el<120*M&&!s.f.orb&&isFinite(s.orh)){const w=s.orh-s.orl,mid=(s.orh+s.orl)/2;
+   if(b.c>s.orh&&(!fl||b.d>0)){if(add('orb',1,mid,s.orh+w,`Closed above the opening range high ${fmtP(s.orh)}`))s.f.orb=1}
+   else if(b.c<s.orl&&(!fl||b.d<0)){if(add('orb',-1,mid,s.orl-w,`Closed below the opening range low ${fmtP(s.orl)}`))s.f.orb=1}}
+  // 2 failed breakout
+  for(const[nm,lv]of L){const key='f'+nm;if(s.f[key])continue;let upOk=true,dnOk=true;for(let j=Math.max(s.i0,i-3);j<i;j++){if(B[j].c>lv)upOk=false;if(B[j].c<lv)dnOk=false}
+   if(upOk&&b.h>=lv+A*.1&&b.c<lv){const sl=b.h+A*.1,r=sl-b.c,tg=vw!=null&&b.c-vw>=1.5*r?vw:b.c-2*r;if(add('fail',-1,sl,tg,`Poked above the ${nm} (${fmtP(lv)}) and closed back below${fl&&b.d>0?', buyers trapped':''}`)){s.f[key]=1;break}}
+   else if(dnOk&&b.l<=lv-A*.1&&b.c>lv){const sl=b.l-A*.1,r=b.c-sl,tg=vw!=null&&vw-b.c>=1.5*r?vw:b.c+2*r;if(add('fail',1,sl,tg,`Dipped below the ${nm} (${fmtP(lv)}) and closed back above${fl&&b.d<0?', sellers trapped':''}`)){s.f[key]=1;break}}}
+  // 3 80% rule
+  if(s.va&&!s.f.va80&&(el+tf)%(30*M)===0){const{vah,val}=s.va,ab=s.open>vah,be=s.open<val;
+   if(ab||be){const bi=Math.round((el+tf)/(30*M)),ins=b.c<vah&&b.c>val;s.blk[bi]=ins;
+    if(ins&&s.blk[bi-1]){s.f.va80=1;if(ab)add('va80',-1,vah+A*.25,val,`Opened above yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`);
+     else add('va80',1,val-A*.25,vah,`Opened below yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`)}}}
+  // 4 VWAP trend pullback
+  if(vw!=null&&el>=45*M&&left>=30&&i-20>=s.i0&&!(s.f.vwpb>b.t-30*M)){let ab=0;for(let j=i-20;j<i;j++)if(B[j].c>X[j].vw)ab++;const slope=vw-X[i-20].vw;
+   if(ab>=16&&slope>0&&b.l<=vw+A*.15&&b.c>vw&&b.c>b.o&&(!fl||b.d>0)){const sl=Math.min(b.l,vw)-A*.25;if(add('vwpb',1,sl,b.c+2*(b.c-sl),`Trend day above VWAP: pulled back to ${fmtP(vw)} and closed back up`))s.f.vwpb=b.t}
+   else if(ab<=4&&slope<0&&b.h>=vw-A*.15&&b.c<vw&&b.c<b.o&&(!fl||b.d<0)){const sl=Math.max(b.h,vw)+A*.25;if(add('vwpb',-1,sl,b.c-2*(sl-b.c),`Trend day below VWAP: pulled back to ${fmtP(vw)} and closed back down`))s.f.vwpb=b.t}}
+  if(!fl)continue;
+  // 5 absorption at a level
+  const L2=vw!=null&&sd>0?L.concat([['VWAP +2σ band',vw+2*sd],['VWAP −2σ band',vw-2*sd]]):L,rg=b.h-b.l,pos=rg>0?(b.c-b.l)/rg:.5;
+  for(const[nm,lv]of L2){const key='a'+nm;if(s.f[key]>b.t-30*M)continue;
+   if(dr<=-.25&&pos>=.5&&b.l<=lv+A*.15&&b.l>=lv-A*.5&&b.c>=lv){const sl=b.l-A*.15;if(add('absl',1,sl,b.c+2*(b.c-sl),`Heavy selling (${(dr*100).toFixed(0)}% delta) absorbed at the ${nm} ${fmtP(lv)}`)){s.f[key]=b.t;break}}
+   if(dr>=.25&&pos<=.5&&b.h>=lv-A*.15&&b.h<=lv+A*.5&&b.c<=lv){const sl=b.h+A*.15;if(add('absl',-1,sl,b.c-2*(sl-b.c),`Heavy buying (+${(dr*100).toFixed(0)}% delta) absorbed at the ${nm} ${fmtP(lv)}`)){s.f[key]=b.t;break}}}
+  // 6 delta trap
+  const p=B[i-1];if(isLive(p)&&i>=22&&!(s.f.trap>b.t-10*M)){const pr=p.d/p.fv;let hh=-Infinity,ll=Infinity;for(let j=i-21;j<i-1;j++){hh=Math.max(hh,B[j].h);ll=Math.min(ll,B[j].l)}
+   if(pr>=.3&&p.h>=hh&&b.c<p.l){const sl=p.h+A*.1;if(add('trap',-1,sl,b.c-2*(sl-b.c),`New high with strong buying (+${(pr*100).toFixed(0)}% delta), then a close below that bar's low: buyers trapped`))s.f.trap=b.t}
+   else if(pr<=-.3&&p.l<=ll&&b.c>p.h){const sl=p.l-A*.1;if(add('trap',1,sl,b.c+2*(b.c-sl),`New low with strong selling (${(pr*100).toFixed(0)}% delta), then a close above that bar's high: sellers trapped`))s.f.trap=b.t}}
+  // 7 stacked zone retest
+  for(const z of zones){const key='z'+z.t+z.dir;if(z.t>b.t-3*tf||(z.end&&z.end<=b.t)||s.f[key])continue;
+   if(z.dir>0&&b.l<=z.hi&&b.l>=z.lo-A*.1&&b.c>z.hi&&b.d>0){const sl=z.lo-A*.1;if(add('zret',1,sl,b.c+2*(b.c-sl),`Came back into the buy zone ${fmtP(z.lo)}–${fmtP(z.hi)} and closed above it with buying`)){s.f[key]=1;break}}
+   if(z.dir<0&&b.h>=z.lo&&b.h<=z.hi+A*.1&&b.c<z.lo&&b.d<0){const sl=z.hi+A*.1;if(add('zret',-1,sl,b.c-2*(sl-b.c),`Came back into the sell zone ${fmtP(z.lo)}–${fmtP(z.hi)} and closed below it with selling`)){s.f[key]=1;break}}}
+ }
+ for(const t of T){let j=t.i+1;t.r=null;t.how='open';
+  for(;j<n;j++){const b=B[j];
+   if(t.dir>0?b.l<=t.sl:b.h>=t.sl){t.r=-1;t.how='stopped';break}
+   if(t.dir>0?b.h>=t.tp:b.l<=t.tp){t.r=Math.abs(t.tp-t.e)/t.risk;t.how='target';break}
+   const nx=X[j+1];if(j+1<n&&(!nx.rth||nx.s!==t.s)){t.r=(b.c-t.e)*t.dir/t.risk;t.how='session close';break}}
+  t.j=Math.min(j,n-1)}
+ return{T,S,X};
+}
+function stratStats(list){const o={all:{n:0,w:0,R:0,gw:0,gl:0}};for(const s of STR)o[s.k]={n:0,w:0,R:0,gw:0,gl:0};
+ for(const x of list){if(x.r==null||!o[x.k])continue;for(const q of[o[x.k],o.all]){q.n++;q.R+=x.r;if(x.r>0){q.w++;q.gw+=x.r}else q.gl-=x.r}}return o}
+async function runBacktest(){const coin=cfg.coin;try{const end=Date.now(),j=await info({type:'candleSnapshot',req:{coin,interval:'5m',startTime:end-17*864e5,endTime:end}});
+ const B=j.map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v}));if(coin!==cfg.coin||B.length<200)return;
+ const R=runEngine(B,3e5,false);bt={coin,T:R.T,st:stratStats(R.T),from:B[0].t,to:B[B.length-1].t,days:R.S.length,at:Date.now()};renderRecord()}catch(e){}}
+function runLive(init){if(!bars.length)return;eng=runEngine(bars,tfMs,true);
+ if(!init&&!replaying){const i=bars.length-2;for(const t of eng.T)if(t.i===i)signal(t.k,t.dir,t.e,`${STRK[t.k].n} ${t.dir>0?'long':'short'}: ${t.why}. Stop ${fmtP(t.sl)}, target ${fmtP(t.tp)}.`,t.t,{sl:t.sl,tp:t.tp})}
+ renderActive();renderRecord()}
+function resolveSigR(){let ch=false;const n=bars.length;for(const s of sigs){if(s.sl==null||s.rr!=null)continue;const i=findBar(s.barT);if(i<0)continue;const risk=Math.abs(s.px-s.sl);if(!risk){s.rr=0;ch=true;continue}
+ for(let j=i+1;j<n-1;j++){const b=bars[j];if(s.dir>0?b.l<=s.sl:b.h>=s.sl){s.rr=-1;break}if(s.dir>0?b.h>=s.tp:b.l<=s.tp){s.rr=Math.abs(s.tp-s.px)/risk;break}if(j-i>=240){s.rr=(b.c-s.px)*s.dir/risk;break}}
+ if(s.rr!=null)ch=true}if(ch)saveSigs()}
+const fR=x=>(x>0?'+':'')+x.toFixed(2)+'R';
+function renderActive(){const el=$('setAct');if(!el)return;
+ if(tfMs>9e5){el.innerHTML='<div class="mu">Setups run on 15s to 15m charts. Switch to 1m or 5m to see them.</div>';return}
+ const open=eng.T.filter(t=>t.r==null),done=eng.T.filter(t=>t.r!=null&&Date.now()-t.t<20*36e5).slice(-8).reverse();
+ el.innerHTML=(open.length?open.slice(-3).reverse().map(t=>{const cur=lastPx!=null?(lastPx-t.e)*t.dir/t.risk:0,rr=Math.abs(t.tp-t.e)/t.risk;
+  return`<div class="setc ${t.dir>0?'L':'S'}"><div class="sh"><b>${STRK[t.k].n}</b><span class="tagd ${t.dir>0?'L':'S'}">${t.dir>0?'LONG':'SHORT'}</span></div><div class="why">${esc(t.why)} · ${hm(t.t)}</div><div class="lv3"><div><span>Entry</span><b>${fmtP(t.e)}</b></div><div><span>Stop</span><b class="dn">${fmtP(t.sl)}</b></div><div><span>Target</span><b class="up">${fmtP(t.tp)}</b></div></div><div class="why">Target is ${rr.toFixed(1)}× the risk · now <b class="${cur>=0?'up':'dn'}">${fR(cur)}</b></div></div>`}).join('')
+  :`<div class="mu">No setup active right now. ${cfg.coin.startsWith('xyz:')&&!sessInfo(Date.now()).open?'Setups only trigger during New York hours (9:30–4:00 ET, weekdays).':'Every bar close during New York hours is checked against all 7 strategies.'}</div>`)+
+  (done.length?`<div class="subh">Earlier today</div>`+done.map(t=>`<div class="tr1"><span class="mu num">${hm(t.t)}</span><span>${STRK[t.k].n} <span class="${t.dir>0?'up':'dn'}">${t.dir>0?'long':'short'}</span></span><b class="${t.r>0?'up':'dn'} num">${fR(t.r)}</b></div>`).join(''):'')}
+function recTable(st,nm){const rows=STR.map(s=>[s,st[s.k]]).filter(([,q])=>q.n);if(!rows.length)return'';
+ const r=(name,q,bold,fl)=>`<tr${bold?' style="font-weight:600"':''}><td>${name}${fl?' <span class="chip">flow</span>':''}</td><td>${q.n}</td><td>${q.n?(q.w/q.n*100).toFixed(0)+'%':'—'}</td><td class="${q.R>=0?'up':'dn'}">${q.n?fR(q.R/q.n):'—'}</td><td class="${q.R>=0?'up':'dn'}">${q.n?(q.R>=0?'+':'')+q.R.toFixed(1):'—'}</td></tr>`;
+ return`<div class="scroll"><table><tr><th>${nm}</th><th>Trades</th><th>Win</th><th title="average result per trade in units of risk">Avg</th><th title="total R">Total R</th></tr>${rows.map(([s,q])=>r(s.n,q,false,s.flow)).join('')}${r('All',st.all,true)}</table></div>`}
+function curve(list){const xs=list.filter(t=>t.r!=null).sort((a,b)=>a.t-b.t);if(xs.length<3)return'';let c=0;const pts=[[0,0]];xs.forEach((t,i)=>{c+=t.r;pts.push([i+1,c])});
+ const mn=Math.min(0,...pts.map(p=>p[1])),mx=Math.max(0,...pts.map(p=>p[1])),W=320,H=70,sx=W/(pts.length-1),sy=H/((mx-mn)||1),y=v=>(H-(v-mn)*sy).toFixed(1);
+ return`<svg viewBox="0 0 ${W} ${H+4}" class="curve" role="img" aria-label="Cumulative result over ${xs.length} trades: ${c.toFixed(1)}R"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4252" stroke-dasharray="3 3"/><polyline fill="none" stroke="${c>=0?C.up:C.dn}" stroke-width="2" points="${pts.map(p=>(p[0]*sx).toFixed(1)+','+y(p[1])).join(' ')}"/></svg><div class="note" style="margin-top:2px">Running total of all backtest trades, in units of risk (R)</div>`}
+function renderRecord(){const bb=$('btBox');if(!bb)return;
+ if(!bt)bb.innerHTML='<div class="mu">Running backtest on the last 17 days of 5-minute bars…</div>';
+ else{const st=bt.st,best=STR.filter(s=>st[s.k].n>=5).sort((a,b)=>st[b.k].R/st[b.k].n-st[a.k].R/st[a.k].n)[0];
+  $('btInfo').textContent=`${bt.days} NY sessions · 5m bars`;
+  bb.innerHTML=st.all.n?`<p class="note" style="margin:0 0 8px">Every price-based strategy replayed bar by bar over ${new Date(bt.from).toLocaleDateString([], {month:'short',day:'numeric'})} – ${new Date(bt.to).toLocaleDateString([], {month:'short',day:'numeric'})}. A win is any trade that finished above zero. R = profit measured in units of the risk taken (+2R = made twice what the stop risked).</p>`+recTable(st,'Strategy')+curve(bt.T)+
+   (best?`<div class="pbx" style="margin-top:8px">Best so far: <b>${best.n}</b>, ${fR(st[best.k].R/st[best.k].n)} per trade over ${st[best.k].n} trades.</div>`:'')+
+   `<p class="note">Fees and slippage are not included, 17 days is a small sample, and order-flow strategies can’t be tested on candles. Treat this as a guide to what has worked recently, not a promise.</p>`:'<div class="mu">No trades in the backtest window.</div>'}
+ const lv=sigs.filter(s=>s.rr!=null&&STRK[s.type]).map(s=>({k:s.type,r:s.rr,t:s.t})),ls=stratStats(lv);
+ $('lvBox').innerHTML=ls.all.n?recTable(ls,'Strategy')+`<p class="note">Signals from this chart, scored when they hit their stop or target (or after 240 bars). Saved on this device.</p>`:'<div class="mu">No finished live setups yet. Each setup that fires is tracked to its stop or target here, so you build your own record over time.</div>'}
+function renderStratRules(){$('strRules').innerHTML=STR.map(s=>`<details class="rl"><summary><span class="chip">${s.L}</span> ${s.n}${s.flow?' <span class="chip">needs live flow</span>':''}</summary><dl class="kv2"><dt>Entry</dt><dd>${s.rule}</dd><dt>Stop</dt><dd>${s.stop}</dd><dt>Target</dt><dd>${s.tgt}</dd><dt>Evidence</dt><dd>${s.ev}</dd></dl></details>`).join('')+'<p class="note">All setups only trigger during the New York cash session (weekdays 9:30–4:00 ET) and not in its last 15 minutes. Open trades are closed at the session end. The letter is the marker shown on the chart.</p>'}
+function renderPill(){const el=$('pill');const open=eng.T.filter(t=>t.r==null).slice(-1)[0];
+ if(open){el.className='pill '+(open.dir>0?'L':'S');el.textContent=(open.dir>0?'▲ ':'▼ ')+STRK[open.k].n;return}
+ if(pbState){el.className='pill'+(pbState.pc>=75?(pbState.up?' L':' S'):'');el.textContent=`Playbook: ${pbState.up?'long':'short'} ${pbState.pc.toFixed(0)}%`}else{el.className='pill';el.textContent='Playbook…'}}
+function setTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t))}
+
 // ---------- playbook ----------
 let pbPrev={};
 function keyLv(){const n=bars.length;if(!n)return[];const lst=bars[n-1],L=[];
@@ -691,14 +862,14 @@ function renderPB(){
  const L=pbEval(1),S=pbEval(-1),el=$('pb');if(!L||!S){el.innerHTML='<div class="mu">Warming up…</div>';return}
  for(const P of[L,S]){const pr=pbPrev[P.d];if(pr!=null&&pr<.75&&P.r>=.75&&P.tot>=8&&!replaying)signal('pb',P.d,lastPx,`Playbook: ${half(P.sc)} of ${P.tot} checks line up for a ${P.d>0?'long':'short'}`,bars[bars.length-1].t);pbPrev[P.d]=P.r}
  const P=cfg.pbDir==='long'?L:cfg.pbDir==='short'?S:(L.r>S.r||(L.r===S.r&&(bias||0)>=0)?L:S),up=P.d>0,side=up?'long':'short',pc=P.r*100;
- const col=pc>=75?(up?C.up:C.dn):pc>=55?C.acc:C.mu;
+ const col=pc>=75?(up?C.up:C.dn):pc>=55?C.acc:C.mu;pbState={up,pc};
  const ttl=pc>=75?`Strong ${side} setup`:pc>=55?`Some confluence for a ${side}`:`No edge for a ${side} right now`;
  const sub=pc>=75?'Most checks line up. Still decide your exit before you enter.':pc>=55?'A few pieces are missing. Waiting for more usually pays.':'Too few checks line up. Patience is a position.';
  const ic={ok:'✓',pt:'½',no:'✗',na:'–'};
  const ex=[];if(P.stop)ex.push([`Idea is wrong ${up?'below':'above'}`,`${esc(P.stop.n)} ${fmtP(P.stop.p)} <span class="mu">(${fmtP(Math.abs(lastPx-P.stop.p))} pts)</span>`]);
  if(P.tgt)ex.push(['First level in the way',`${esc(P.tgt.n)} ${fmtP(P.tgt.p)} <span class="mu">(${fmtP(Math.abs(P.tgt.p-lastPx))} pts)</span>`]);
  el.innerHTML=`<div class="pbt" style="color:${col}">${ttl}</div><div class="mu" style="font-size:13px">${half(P.sc)} of ${P.tot} checks · ${sub}</div><div class="pbm"><i style="width:${pc.toFixed(0)}%;background:${col}"></i></div>`+
-  P.I.map(x=>`<div class="ck ${x.s}"><span class="ic">${ic[x.s]}</span><span>${esc(x.t)}<small>${esc(x.x)}</small></span></div>`).join('')+
+  '<div class="ckg">'+P.I.map(x=>`<div class="ck ${x.s}"><span class="ic">${ic[x.s]}</span><span>${esc(x.t)}<small>${esc(x.x)}</small></span></div>`).join('')+'</div>'+
   (ex.length?`<div class="pbx"><dl class="kv" style="margin:0">${ex.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`:'')+
   (cfg.pbDir==='auto'?`<div class="mu" style="font-size:12px;margin-top:6px">Auto: showing the side that lines up better (long ${(L.r*100).toFixed(0)}% · short ${(S.r*100).toFixed(0)}%).</div>`:'');
 }
@@ -708,7 +879,7 @@ function renderVerdict(){
  const b=bias,lst=bars[bars.length-1],dir=b>=25?1:b<=-25?-1:0;
  const big=b>=55?'Strong buying':b>=25?'Leaning bullish':b<=-55?'Strong selling':b<=-25?'Leaning bearish':'Balanced / two-sided';
  const sub=`Score ${b>0?'+':''}${b.toFixed(0)} · ${dir>0?'Buyers are the aggressors':dir<0?'Sellers are the aggressors':'Neither side has control. Wait for a break.'}`;
- const L=[];
+ const L=[];const os=eng.T.filter(t=>t.r==null).slice(-1)[0];if(os)L.push(`Active setup: ${STRK[os.k].n} ${os.dir>0?'long':'short'} (stop ${fmtP(os.sl)}, target ${fmtP(os.tp)})`);
  if(lst.vw!=null)L.push(`Price is ${lastPx>=lst.vw?'above':'below'} VWAP (${fmtP(lst.vw)}) by ${fmtP(Math.abs(lastPx-lst.vw))} pts`);
  if(comp.cvd!=null)L.push(comp.cvd>15?'Aggressive buyers outweigh sellers over the last 10 bars':comp.cvd<-15?'Aggressive sellers outweigh buyers over the last 10 bars':'Buying and selling roughly even recently');
  if(comp.breadth!=null)L.push(`Big Nasdaq stocks: ${comp.breadth>15?'net buying':comp.breadth<-15?'net selling':'mixed'}`);
@@ -737,6 +908,7 @@ function renderLevels(){
  if(vpC)L.push(['Point of control',vpC.poc,C.acc],['Value area high',vpC.vah],['Value area low',vpC.val]);
  L.push(["Today's high",lvl.dh],["Today's low",lvl.dl],['Session open',lvl.open]);
  if(lvl.ibh!=null)L.push([lvl.ibDone?'Initial balance high':'IB high (forming)',lvl.ibh],[lvl.ibDone?'Initial balance low':'IB low (forming)',lvl.ibl]);
+ {const SS=eng.S[eng.S.length-1];if(SS){if(isFinite(SS.orh))L.push(['Opening range high',SS.orh],['Opening range low',SS.orl]);if(SS.va)L.push(['Prior value area high',SS.va.vah],['Prior day POC',SS.va.poc],['Prior value area low',SS.va.val])}}
  L.push(['Prior day high',lvl.pdh],['Prior day low',lvl.pdl],['Prior day close',lvl.pdc]);
  npocs.slice().reverse().forEach(x=>L.push(['Naked POC '+new Date(x.k).toLocaleDateString([], {month:'short',day:'numeric'}),x.p]));
  const z=zones.filter(z=>!z.end).slice(-3).reverse();z.forEach(q=>L.push([q.dir>0?'Buy zone (stacked)':'Sell zone (stacked)',null,null,fmtP(q.lo)+'–'+fmtP(q.hi)]));
@@ -772,7 +944,7 @@ function renderPA(){$('paList').innerHTML=cfg.pa.length?cfg.pa.map(p=>`<span cla
 // ---------- controls ----------
 const TOG=[['fp','Footprint'],['heat','Heatmap'],['vp','Profile'],['vwap','VWAP'],['ema','EMA'],['lv','Levels'],['oi','OI'],['ew','Elliott'],['bub','Bubbles'],['sig','Signals']];
 function renderTF(){$('tfSeg').innerHTML=Object.keys(TFS).map(k=>`<button data-tf="${k}" class="${k===cfg.tf?'on':''}">${k}</button>`).join('')}
-function renderTog(){$('tog').innerHTML=TOG.map(([k,n])=>`<button data-k="${k}" class="${cfg[k]?'on':''}" aria-pressed="${!!cfg[k]}">${n}</button>`).join('')}
+function renderTog(){$('tog').innerHTML=TOG.map(([k,n])=>`<button data-k="${k}" class="${cfg[k]?'on':''}" aria-pressed="${!!cfg[k]}">${n}</button>`).join('')+'<p class="note">Shortcuts: F footprint · H heatmap · P profile · W VWAP · E Elliott · B bubbles</p>'}
 function renderRows(){$('rowSel').innerHTML=rowOpts.map(r=>`<option value="${r}" ${r===cfg.row?'selected':''}>${fmtP(r)}</option>`).join('')}
 function renderRules(){$('rules').innerHTML=RULES.map(r=>`<label class="rule"><input type="checkbox" data-r="${r.k}" ${cfg.rules[r.k]?'checked':''}><span>${r.n}<small>${r.d}</small></span></label>`).join('')}
 $('tfSeg').onclick=e=>{const t=e.target.closest('[data-tf]');if(t&&t.dataset.tf!==cfg.tf)changeTF(t.dataset.tf)};
@@ -792,10 +964,15 @@ $('ewSel').value=String(cfg.ewK);$('ewSel').onchange=e=>{cfg.ewK=+e.target.value
 $('bigSel').value=String(cfg.big);$('bigSel').onchange=e=>{cfg.big=+e.target.value;save();dirty=true};
 $('symForm').onsubmit=e=>{e.preventDefault();const v=$('symIn').value.trim();if(v&&v!==cfg.coin){idbFlush();cfg.coin=v;save();start()}};
 $('pbSeg').onclick=e=>{const d=e.target.dataset&&e.target.dataset.d;if(!d)return;cfg.pbDir=d;save();segPB();renderPB()};segPB();
+$('lyrBtn').onclick=e=>{e.stopPropagation();const p=$('tog');p.hidden=!p.hidden;$('lyrBtn').setAttribute('aria-expanded',String(!p.hidden))};
+document.addEventListener('click',e=>{if(!e.target.closest('.lyr')&&!$('tog').hidden){$('tog').hidden=true;$('lyrBtn').setAttribute('aria-expanded','false')}});
+$('focusBtn').onclick=()=>{const on=document.body.classList.toggle('focus');$('focusBtn').classList.toggle('on',on);dirty=true;if(on&&innerWidth<=900)$('chartWrap').scrollIntoView()};
+$('pill').onclick=()=>{if(document.body.classList.contains('focus'))$('focusBtn').click();setTab('setups');if(innerWidth<=900)document.querySelector('aside').scrollIntoView({behavior:'smooth'})};
+renderRules();renderStratRules();renderRecord();
 $('histClr').onclick=async()=>{pendT=[];pendO=[];await idbClear();start()};
 $('brForm').onsubmit=e=>{e.preventDefault();const v=$('brIn').value.trim();if(v&&!cfg.breadth.includes(v)){cfg.breadth.push(v);save();startBreadth();$('brIn').value=''}};
 $('brT').onclick=e=>{const k=e.target.dataset.rm;if(k){cfg.breadth=cfg.breadth.filter(x=>x!==k);save();startBreadth()}};
-document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t))};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.dataset.t;if(t)setTab(t)};
 $('follow').onclick=()=>{view.off=6;view.man=false;dirty=true};
 const zoom=f=>{view.bw=clamp(view.bw*f,2,240);dirty=true};
 $('zIn').onclick=()=>zoom(1.35);$('zOut').onclick=()=>zoom(1/1.35);
@@ -884,6 +1061,16 @@ function draw(){
   else if(A&&mini){const x0=cx-bw/2+(bw>14?3:1),w=bw-(bw>14?4:1);g.fillStyle=col;g.fillRect(cx-bw/2,Y(b.h),1,Y(b.l)-Y(b.h));
    for(const r of A.rows){const t=r.s+r.b;if(!t)continue;const dl=(r.b-r.s)/t;g.fillStyle=r.p===A.poc?rgba(C.acc,.9):rgba(dl>=0?C.up:C.dn,.35+.55*Math.abs(dl));g.fillRect(x0,Y(r.p+cfg.row)+(rowPx>3?.5:0),Math.max(1,t/A.max*w),Math.max(1,rowPx-(rowPx>3?1:0)))}}
   else{const bwid=Math.max(1,bw*.68);g.fillStyle=b.est?rgba(col,.85):col;g.fillRect(Math.round(cx)-.5,Y(b.h),1,Math.max(1,Y(b.l)-Y(b.h)));const yo=Y(Math.max(b.o,b.c));g.fillRect(cx-bwid/2,yo,bwid,Math.max(1,Y(Math.min(b.o,b.c))-yo))}}
+ // engine levels + active setup
+ {const SS=eng.S[eng.S.length-1];
+ if(cfg.lv&&SS){g.font='11px Inter,sans-serif';const xs=Math.max(0,TX(SS.o)),ln=[];if(isFinite(SS.orh))ln.push(['OR high',SS.orh,'#5fd3ff'],['OR low',SS.orl,'#5fd3ff']);if(SS.va)ln.push(['prior VAH',SS.va.vah,C.vi],['prior VAL',SS.va.val,C.vi],['prior POC',SS.va.poc,C.vi]);
+  for(const[nm,p,col]of ln){if(p<lo||p>hi)continue;const y=Math.round(Y(p))+.5;g.strokeStyle=rgba(col,.55);g.setLineDash([2,3]);g.beginPath();g.moveTo(xs,y);g.lineTo(plotW,y);g.stroke();g.fillStyle=rgba(col,.95);g.fillText(nm,plotW-g.measureText(nm).width-6,y-4)}g.setLineDash([])}
+ const at=cfg.sig?eng.T.filter(t=>t.r==null).slice(-1)[0]:null;
+ if(at&&at.i<n){const x0=Math.max(0,X(at.i)),ye=Y(at.e),ys=Y(at.sl),yt=Y(at.tp),R=Math.abs(at.tp-at.e)/at.risk;
+  g.fillStyle=rgba(C.up,.09);g.fillRect(x0,Math.min(ye,yt),plotW-x0,Math.abs(yt-ye));g.fillStyle=rgba(C.dn,.09);g.fillRect(x0,Math.min(ye,ys),plotW-x0,Math.abs(ys-ye));
+  g.font='600 11px Inter,sans-serif';const up=at.dir>0;
+  for(const[p,col,t,dy]of[[at.e,'#e3e8f1','Entry '+fmtP(at.e),up?13:-5],[at.sl,C.dn,'Stop '+fmtP(at.sl)+' (−1R)',up?13:-5],[at.tp,C.up,'Target '+fmtP(at.tp)+' (+'+R.toFixed(1)+'R)',up?-5:13]]){const y=Math.round(Y(p))+.5;g.strokeStyle=col;g.beginPath();g.moveTo(x0,y);g.lineTo(plotW,y);g.stroke();g.fillStyle=col;g.fillText(t,x0+4,y+dy)}
+  g.fillStyle=up?C.up:C.dn;g.fillText(STRK[at.k].n+(up?' · long':' · short'),x0+4,ye+(up?-5:13))}}
  // unfinished auctions
  if(cfg.fp&&bw>=5){g.strokeStyle=C.acc;g.lineWidth=1.3;const dm=(x,y)=>{g.beginPath();g.moveTo(x,y-4);g.lineTo(x+4,y);g.lineTo(x,y+4);g.lineTo(x-4,y);g.closePath();g.stroke()};
   for(let i=from;i<=Math.min(to,n-2);i++){const u=unfin(bars[i]);if(!u)continue;const x=X(i);if(u.h)dm(x,Y(bars[i].h)-7);if(u.l)dm(x,Y(bars[i].l)+7)}g.lineWidth=1}
@@ -1003,7 +1190,7 @@ setInterval(()=>{
  if(bars.length&&!replaying&&lastPx!=null){const t0=bucket(Date.now()-400);if(t0>bars[bars.length-1].t){ensureBar(t0,lastPx);dirty=true}}
  for(const f of[...feeds,bFeed,rest].filter(Boolean)){f.mps=f.n-f.n0;f.n0=f.n}
  stat.fps=stat.frames;stat.frames=0;dirty=true;
- calcBias();renderVerdict();renderBias();renderHud();renderLevels();renderFeeds();renderOI();renderSess();renderPB();
+ calcBias();renderVerdict();renderBias();renderHud();renderLevels();renderFeeds();renderOI();renderSess();renderPB();renderActive();renderPill();
  if(lastPx!=null){$('last').textContent=fmtP(lastPx);$('last').className=tickDir>=0?'up':'dn'}
  renderCtx();
 },1000);
@@ -1012,9 +1199,10 @@ setInterval(pollCtx,10000);
 setInterval(()=>{idbFlush();renderHist()},5000);
 setInterval(()=>{if(bars.length)calcNPOC()},15000);
 setInterval(()=>{if(bars.length)loadMTF()},60000);
+setInterval(()=>{if(bars.length)runBacktest()},30*6e4);
 
 renderTF();renderTog();renderRules();renderPA();renderLog();
-window.__of={get bars(){return bars},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get heat(){return heat},zigzag,ewCount};
+window.__of={get eng(){return eng},get bt(){return bt},redraw(){dirty=true;renderPill();renderActive()},get bars(){return bars},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get heat(){return heat},zigzag,ewCount};
 start();
 }
 </script>
