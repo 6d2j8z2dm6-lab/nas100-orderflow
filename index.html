@@ -202,7 +202,7 @@ th{color:var(--mu);font-weight:500}
    <section><h3>Key levels</h3><dl class="kv" id="levels"></dl></section>
   </div>
   <div class="tab" id="t-setups">
-   <section><h3>Active setups <span class="mu">checked every bar close</span></h3><div id="setAct"><div class="mu">Loading…</div></div></section>
+   <section><h3>Active setups <span class="mu">checked every bar close</span></h3><div id="trendNow" class="note" style="margin:0 0 8px"></div><div id="setAct"><div class="mu">Loading…</div></div></section>
    <section><h3>Backtest <span class="mu" id="btInfo"></span></h3><div id="btBox"></div></section>
    <section><h3>Live record <span class="mu">this device</span></h3><div id="lvBox"></div></section>
    <section><h3>How each strategy is set up</h3><div id="strRules"></div></section>
@@ -256,7 +256,7 @@ th{color:var(--mu);font-weight:500}
   <div class="tab learn" id="t-learn">
    <section>
     <h4>Setups tab: 7 strategies</h4><p>The page watches for seven well-known setups every bar during New York hours: opening range breakout, failed breakout (trapped traders), the 80% value area rule, VWAP trend pullback, absorption at a level, delta trap and stacked zone retest. Each comes with an exact entry, stop and target, drawn on the chart as green (target) and red (stop) zones, and announced as an alert. Open "How each strategy is set up" for the exact rules.</p>
-    <h4>Backtest and live record</h4><p>The four price-based setups are replayed over the last 17 days of 5-minute bars so you can see how each has really done on this market: number of trades, win rate and average result in R (units of risk: +2R means you made twice what the stop risked). The order-flow setups can't be tested on candles, so every live signal is tracked to its stop or target and saved as your own record. Small samples and no fees: use it to decide which setups deserve your trust, not as a promise.</p>
+    <h4>Backtest and live record</h4><p>The four price-based setups are replayed over the last 17 days of 5-minute bars, and below that is their record over 8 years of NAS100 5-minute bars (2019–2026), both after 3 points of cost per trade. R means units of risk: +2R means you made twice what the stop risked. Over 8 years only the opening range breakout, traded with the 20-day trend and held to the close, made money, including on 2024–2026, data its rules were not tuned on. The failed breakout, 80% rule and VWAP pullback are marked “no edge”: use them as context. The order-flow setups can't be tested on candles, so every live signal is tracked to its stop or target and saved as your own record.</p>
     <h4>Playbook checklist</h4><p>Ticks off, live, the things worth having on your side before a trade: market open, higher timeframes, price near support or resistance, aggressive flow, CVD, a stacked zone, open interest, the score, a recent signal, not chasing, and reward vs risk. ✓ = yes, ½ = partly, ✗ = no. Auto shows whichever side lines up better; tap Long or Short to check a specific idea. It also shows where the idea is wrong (nearest level against you) and the first level in the way. When 75%+ lines up it fires a Playbook alert, and the Stats tab tracks how those alerts work out. It's a checklist, not a guarantee.</p>
     <h4>The verdict at the top</h4><p>One read of the market, combining the things in “What's driving it” into a score from −100 to +100. Above +25 buyers are pushing, below −25 sellers are. In between it is two-sided — be careful chasing.</p>
     <h4><span class="sw" style="background:var(--up)"></span>Footprint (zoom in)</h4><p>Each candle split into price rows. Left number = contracts sold aggressively at that price, right = bought aggressively. A bright number is an imbalance: one side traded 3× more than the other diagonally. Three or more in a row form a shaded zone that often acts as support or resistance. Yellow box = the bar's busiest price.</p>
@@ -300,10 +300,10 @@ const RULES=[
  {k:'ema',n:'EMA 9/21 cross',d:'Short-term momentum flips'},
  {k:'ew',n:'Elliott wave events',d:'Wave 3 starts or a 5-wave move completes'},
  {k:'pb',n:'Playbook setup',d:'The live checklist reaches 75%+ for a long or short'},
- {k:'orb',n:'Setup: opening range breakout',d:'Close outside the first 15 minutes of the NY session'},
- {k:'fail',n:'Setup: failed breakout',d:'A poke through a key level that closes back inside (trapped traders)'},
- {k:'va80',n:'Setup: 80% rule',d:"Back inside yesterday's value area for two 30-minute periods"},
- {k:'vwpb',n:'Setup: VWAP trend pullback',d:'Trend day pullback to VWAP that closes back with the trend'},
+ {k:'orb',n:'Setup: opening range breakout',d:'With the 20-day trend: close outside the first 5 minutes of the NY session'},
+ {k:'fail',n:'Setup: failed breakout',d:'A poke through a key level that closes back inside (trapped traders). No tested edge'},
+ {k:'va80',n:'Setup: 80% rule',d:"Back inside yesterday's value area for two 30-minute periods. No tested edge"},
+ {k:'vwpb',n:'Setup: VWAP trend pullback',d:'Trend day pullback to VWAP that closes back with the trend. No tested edge'},
  {k:'absl',n:'Setup: absorption at a level',d:'Heavy aggressive orders absorbed at a key level'},
  {k:'trap',n:'Setup: delta trap',d:'Strong delta at a new extreme, then reversal through that bar'},
  {k:'zret',n:'Setup: stacked zone retest',d:'Return to a stacked imbalance zone that holds'},
@@ -656,7 +656,7 @@ async function start(){
  renderRows();loadSigs();renderStats();renderSigs();renderSess();
  await loadSaved();if(id!==loadId)return;
  await loadHist();if(id!==loadId)return;
- view.off=6;view.man=false;startFeeds();dirty=true;loadMTF();runBacktest();
+ view.off=6;view.man=false;startFeeds();dirty=true;loadMTF();loadDaily();runBacktest();
 }
 async function changeTF(tf){cfg.tf=tf;tfMs=TFS[tf];save();renderTF();loadSigs();lastSig={};await loadHist();view.off=6;view.man=false;renderStats();renderSigs();dirty=true}
 
@@ -704,13 +704,19 @@ function renderMTF(){const ks=Object.keys(mtf);$('mtf').innerHTML=ks.length?ks.m
 let pbState=null;
 // ---------- strategy engine: live setups + backtest ----------
 const STR=[
- {k:'orb',n:'Opening range breakout',L:'O',flow:false,rule:'Waits for the first 15 minutes of the New York session (9:30–9:45 ET) to set a range. The first bar that then closes outside that range is the entry. When live order flow is available, the bar’s delta must agree. Only until 11:30 ET, once a day.',stop:'Middle of the opening range',tgt:'The range width added beyond the breakout level',ev:'Very popular, but independent tests on Nasdaq futures found little or no edge on its own. Best taken only when the Playbook and higher timeframes agree.'},
- {k:'fail',n:'Failed breakout (trapped traders)',L:'F',flow:false,rule:'Price pokes through a key level (prior day high/low, opening range, initial balance or the prior value area edge) by at least 0.1× ATR, but the bar closes back on the other side. Traders who chased the breakout are now trapped and their exits push price the other way.',stop:'Just beyond the poke (bar extreme + 0.1× ATR)',tgt:'VWAP if it is at least 1.5× the risk away, otherwise 2× the risk',ev:'A core auction-market idea: a price the market rejects often sends it back toward fair value.'},
- {k:'va80',n:'80% rule (value area)',L:'8',flow:false,rule:'The session opens outside yesterday’s value area (the price range where 70% of yesterday’s volume traded), comes back inside, and two 30-minute periods in a row close inside it. The trade aims for the other side of the value area.',stop:'Outside the value area edge it re-entered (+0.25× ATR)',tgt:'The opposite edge of yesterday’s value area',ev:'Classic Market Profile rule. Despite the name, independent tests usually find it completes about 50–65% of the time.'},
- {k:'vwpb',n:'VWAP trend pullback',L:'W',flow:false,rule:'On a trend day (16 of the last 20 bars closed on one side of VWAP and VWAP is sloping that way, at least 45 minutes into the session), price pulls back to VWAP and the bar closes back in the trend direction. When live order flow is available, the bar’s delta must agree.',stop:'Beyond VWAP or the bar extreme (+0.25× ATR)',tgt:'2× the risk',ev:'Joins a trend at fair value instead of chasing. Works on trend days, struggles in choppy two-sided days.'},
- {k:'absl',n:'Absorption at a level',L:'L',flow:true,rule:'At a key level (prior day, opening range, initial balance, prior value area or the VWAP ±2σ bands), a bar with heavy aggressive selling (delta −25% or worse) still closes in its upper half and above the level: passive buyers are absorbing it. Mirror image at resistance.',stop:'Beyond the bar extreme (+0.15× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it can’t be backtested on candles. It is tracked live from now on.'},
- {k:'trap',n:'Delta trap',L:'T',flow:true,rule:'A bar makes a new 20-bar high with strong aggressive buying (delta +30% or more), then the next bar closes below its low: those buyers are trapped. Mirror image at a low.',stop:'Beyond the trap bar extreme (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'},
- {k:'zret',n:'Stacked zone retest',L:'R',flow:true,rule:'Price comes back into a stacked-imbalance zone at least 3 bars after it formed and closes back out of it in the zone’s direction, with delta agreeing.',stop:'Other side of the zone (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'}];
+ {k:'orb',n:'Opening range breakout',L:'O',flow:false,tr:true,edge:'yes',rule:'Trades only with the 20-day trend: if the 9:30 open is above the average of the last 20 closes at 4:00 PM it is a buy day (longs only), below it a sell day (shorts only). The opening range is the first 5 minutes (9:30–9:35 ET). The first bar that then closes outside it in the trend direction is the entry, until 10:30 ET, once a day. With live order flow the bar’s delta must agree. Tested on 5-minute bars, so a 5m chart matches the test best.',stop:'Middle of the opening range',tgt:'No fixed target: hold to the 4:00 PM close unless stopped. Most trades lose a little; the profit comes from trend days that run all afternoon.',ev:'The one setup here with a tested edge. 8 years of NAS100 5-minute bars (2019 to Dec 2026), 3 points of cost per trade: 1,213 trades, 28% winners, average winner +3.4R vs average loser −1.1R, profit factor 1.23, profitable in 7 of 8 years. On 2024–2026, data it was not tuned on, profit factor 1.35. Losing streaks of up to 16 in a row happened. The old version (15-minute range, both directions, fixed target) lost money after costs.',lt:{n:1213,win:28,avg:.18,pf:1.23,os:1.35}},
+ {k:'fail',n:'Failed breakout (trapped traders)',L:'F',flow:false,tr:true,edge:'no',rule:'Price pokes through a key level (prior day high/low, opening range, initial balance or the prior value area edge) by at least 0.3× ATR, but the bar closes back on the other side. Traders who chased the breakout are now trapped. Only in the first 90 minutes (until 11:00 ET) and only in the direction of the 20-day trend.',stop:'Just beyond the poke (bar extreme + 0.1× ATR)',tgt:'VWAP if it is at least 1.5× the risk away, otherwise 2× the risk',ev:'No proven edge. Over 8 years it lost after costs in 7 of 8 years even with the stricter rules (profit factor 0.90; the old rules: 0.71 over 6,026 trades). Use it as context, not as a trade on its own.',lt:{n:944,win:35,avg:-.07,pf:.90,os:.93}},
+ {k:'va80',n:'80% rule (value area)',L:'8',flow:false,tr:true,edge:'no',rule:'The session opens outside yesterday’s value area (the price range where 70% of yesterday’s volume traded), comes back inside, and two 30-minute periods in a row close inside it. Only in the direction of the 20-day trend.',stop:'Outside the value area edge it re-entered (+0.25× ATR)',tgt:'2× the risk',ev:'No proven edge: break-even over 8 years after costs (profit factor 1.00, 136 trades). Despite the name, it completes far less than 80% of the time.',lt:{n:136,win:43,avg:0,pf:1.00,os:.93}},
+ {k:'vwpb',n:'VWAP trend pullback',L:'W',flow:false,tr:true,edge:'no',rule:'On a trend day (16 of the last 20 bars closed on one side of VWAP and VWAP is sloping that way, at least 45 minutes into the session), price pulls back to VWAP and the bar closes back in the trend direction. Only in the direction of the 20-day trend. When live order flow is available, the bar’s delta must agree.',stop:'Beyond VWAP or the bar extreme (+0.25× ATR)',tgt:'No fixed target: hold to the 4:00 PM close unless stopped',ev:'No proven edge. It worked in 2019–2023 but lost clearly in 2024–2026 in every version tested (profit factor 0.70). Treat it as context only.',lt:{n:664,win:30,avg:-.05,pf:.93,os:.70}},
+ {k:'absl',n:'Absorption at a level',L:'L',flow:true,edge:'live',rule:'At a key level (prior day, opening range, initial balance, prior value area or the VWAP ±2σ bands), a bar with heavy aggressive selling (delta −25% or worse) still closes in its upper half and above the level: passive buyers are absorbing it. Mirror image at resistance.',stop:'Beyond the bar extreme (+0.15× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it can’t be backtested on candles. It is tracked live from now on.'},
+ {k:'trap',n:'Delta trap',L:'T',flow:true,edge:'live',rule:'A bar makes a new 20-bar high with strong aggressive buying (delta +30% or more), then the next bar closes below its low: those buyers are trapped. Mirror image at a low.',stop:'Beyond the trap bar extreme (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'},
+ {k:'zret',n:'Stacked zone retest',L:'R',flow:true,edge:'live',rule:'Price comes back into a stacked-imbalance zone at least 3 bars after it formed and closes back out of it in the zone’s direction, with delta agreeing.',stop:'Other side of the zone (+0.1× ATR)',tgt:'2× the risk',ev:'Needs live order flow, so it is tracked live from now on.'}];
+// Every setup is skipped when its stop is under 0.1% of price (about 26 points at 26,000): the spread would eat too much of the risk.
+// Backtest and record results subtract COST points per trade, a typical CFD spread plus slippage.
+const MINSTOP=.001,COST=3,TRN=20;
+// 4:00 PM closes of recent sessions, from hourly candles, for the 20-day trend filter: [[sessionOpenT, close], ...]
+let dCl=[];
+const tgtTxt=t=>t.tp==null?'4:00 PM close':fmtP(t.tp);
 const STRK=Object.fromEntries(STR.map(s=>[s.k,s]));
 const isLive=b=>!!(b.fp&&b.fv>0&&(!b.est||b.fv>=b.v*.5));
 let eng={T:[],S:[],X:[]},bt=null;
@@ -720,44 +726,51 @@ function valueArea(B,i0,i1){let lo=Infinity,hi=-Infinity,V=0;for(let i=i0;i<=i1;
  if(!V)return null;let p=0;for(let q=1;q<N;q++)if(h[q]>h[p])p=q;let a=p,z=p,s=h[p];
  while(s<V*.7&&(a>0||z<N-1)){const dn=a>0?h[a-1]:-1,up=z<N-1?h[z+1]:-1;if(up>=dn){z++;s+=up}else{a--;s+=dn}}
  return{poc:lo+(p+.5)*st,vah:lo+(z+1)*st,val:lo+a*st}}
+function trendAvg(o,cl16){let c=null;
+ if(dCl.length){const xs=dCl.filter(x=>x[0]<o).slice(-TRN);if(xs.length===TRN)c=xs.map(x=>x[1])}
+ else if(cl16.length>=TRN)c=cl16.slice(-TRN);
+ return c?c.reduce((a,b)=>a+b,0)/TRN:null}
+async function loadDaily(){const coin=cfg.coin;try{const end=Date.now(),j=await info({type:'candleSnapshot',req:{coin,interval:'1h',startTime:end-200*864e5,endTime:end}});if(coin!==cfg.coin)return;
+ const M=6e4,out=[];for(const k of j){const t=k.t,o=nyOpenT(t),dw=nyDow(o);if(dw>=1&&dw<=5&&t===o+330*M&&k.T<end)out.push([o,+k.c])}
+ dCl=out;if(bars.length)runLive(true);if(bt)runBacktest()}catch(e){}}
 function runEngine(B,tf,live){
  const n=B.length,T=[],S=[],M=6e4,X=new Array(n);if(n<30||tf>9e5)return{T,S,X:[]};
- let s=null,prev=null,atr=null;
+ let s=null,prev=null,atr=null;const cl16=[];
  for(let i=0;i<n;i++){const b=B[i];
   const pc=i?B[i-1].c:b.o,tr=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));if(b.v>0||b.est)atr=atr==null?tr:atr+(tr-atr)/14;
   const o=nyOpenT(b.t),dw=nyDow(o),rth=dw>=1&&dw<=5&&b.t>=o&&b.t<o+390*M;
-  if(rth&&(!s||s.o!==o)){if(s)prev=s;s={o,i0:i,i1:i,h:-Infinity,l:Infinity,orh:-Infinity,orl:Infinity,ibh:-Infinity,ibl:Infinity,open:b.o,prev,pv:0,v:0,pv2:0,f:{},blk:{}};s.va=prev?valueArea(B,prev.i0,prev.i1):null;S.push(s)}
+  if(rth&&(!s||s.o!==o)){if(s){prev=s;cl16.push(B[s.i1].c)}s={o,i0:i,i1:i,h:-Infinity,l:Infinity,orh:-Infinity,orl:Infinity,ibh:-Infinity,ibl:Infinity,open:b.o,prev,pv:0,v:0,pv2:0,f:{},blk:{}};s.va=prev?valueArea(B,prev.i0,prev.i1):null;s.ta=trendAvg(o,cl16);s.tr=s.ta==null?0:b.o>s.ta?1:-1;S.push(s)}
   if(!rth){X[i]={rth:false,atr};continue}
   s.i1=i;s.h=Math.max(s.h,b.h);s.l=Math.min(s.l,b.l);const el=b.t-o;
-  if(el<15*M){s.orh=Math.max(s.orh,b.h);s.orl=Math.min(s.orl,b.l)}
+  if(el<5*M){s.orh=Math.max(s.orh,b.h);s.orl=Math.min(s.orl,b.l)}
   if(el<60*M){s.ibh=Math.max(s.ibh,b.h);s.ibl=Math.min(s.ibl,b.l)}
   const tq=(b.h+b.l+b.c)/3,v=b.v||0;s.pv+=tq*v;s.v+=v;s.pv2+=tq*tq*v;
   const vw=s.v?s.pv/s.v:null,sd=s.v?Math.sqrt(Math.max(0,s.pv2/s.v-vw*vw)):0;
   X[i]={rth:true,s,atr,vw,sd,el};
   const A=atr;if(!A||i<2)continue;const left=(o+390*M-(b.t+tf))/M;if(left<15)continue;
   const fl=live&&isLive(b),dr=fl?b.d/b.fv:0;
-  const add=(k,dir,sl,tg,why)=>{const e=b.c,r=Math.abs(e-sl);if(!(r>=A*.15&&r<=A*4)||(sl-e)*dir>=0||(tg-e)*dir<=r*.5)return false;T.push({k,dir,i,t:b.t,e,sl,tp:tg,why,risk:r,s,live:fl});return true};
+  const add=(k,dir,sl,tg,why)=>{const e=b.c,r=Math.abs(e-sl);if(STRK[k].tr&&s.tr!==dir)return false;if(!(r>=A*.15&&r<=A*4&&r>=e*MINSTOP)||(sl-e)*dir>=0||(tg!=null&&(tg-e)*dir<=r*.5))return false;T.push({k,dir,i,t:b.t,e,sl,tp:tg,why,risk:r,s,live:fl});return true};
   const L=[];if(s.prev)L.push(['prior day high',s.prev.h],['prior day low',s.prev.l]);
   if(el>=15*M&&isFinite(s.orh))L.push(['opening range high',s.orh],['opening range low',s.orl]);
   if(el>=60*M&&isFinite(s.ibh))L.push(['initial balance high',s.ibh],['initial balance low',s.ibl]);
   if(s.va)L.push(['prior value area high',s.va.vah],['prior value area low',s.va.val]);
   // 1 opening range breakout
-  if(el>=15*M&&el<120*M&&!s.f.orb&&isFinite(s.orh)){const w=s.orh-s.orl,mid=(s.orh+s.orl)/2;
-   if(b.c>s.orh&&(!fl||b.d>0)){if(add('orb',1,mid,s.orh+w,`Closed above the opening range high ${fmtP(s.orh)}`))s.f.orb=1}
-   else if(b.c<s.orl&&(!fl||b.d<0)){if(add('orb',-1,mid,s.orl-w,`Closed below the opening range low ${fmtP(s.orl)}`))s.f.orb=1}}
+  if(el>=5*M&&el<60*M&&!s.f.orb&&isFinite(s.orh)){const mid=(s.orh+s.orl)/2;
+   if(b.c>s.orh&&(!fl||b.d>0)){if(add('orb',1,mid,null,`Buy day: closed above the 5-minute opening range high ${fmtP(s.orh)}`))s.f.orb=1}
+   else if(b.c<s.orl&&(!fl||b.d<0)){if(add('orb',-1,mid,null,`Sell day: closed below the 5-minute opening range low ${fmtP(s.orl)}`))s.f.orb=1}}
   // 2 failed breakout
-  for(const[nm,lv]of L){const key='f'+nm;if(s.f[key])continue;let upOk=true,dnOk=true;for(let j=Math.max(s.i0,i-3);j<i;j++){if(B[j].c>lv)upOk=false;if(B[j].c<lv)dnOk=false}
-   if(upOk&&b.h>=lv+A*.1&&b.c<lv){const sl=b.h+A*.1,r=sl-b.c,tg=vw!=null&&b.c-vw>=1.5*r?vw:b.c-2*r;if(add('fail',-1,sl,tg,`Poked above the ${nm} (${fmtP(lv)}) and closed back below${fl&&b.d>0?', buyers trapped':''}`)){s.f[key]=1;break}}
-   else if(dnOk&&b.l<=lv-A*.1&&b.c>lv){const sl=b.l-A*.1,r=b.c-sl,tg=vw!=null&&vw-b.c>=1.5*r?vw:b.c+2*r;if(add('fail',1,sl,tg,`Dipped below the ${nm} (${fmtP(lv)}) and closed back above${fl&&b.d<0?', sellers trapped':''}`)){s.f[key]=1;break}}}
+  if(el<90*M)for(const[nm,lv]of L){const key='f'+nm;if(s.f[key])continue;let upOk=true,dnOk=true;for(let j=Math.max(s.i0,i-3);j<i;j++){if(B[j].c>lv)upOk=false;if(B[j].c<lv)dnOk=false}
+   if(upOk&&b.h>=lv+A*.3&&b.c<lv){const sl=b.h+A*.1,r=sl-b.c,tg=vw!=null&&b.c-vw>=1.5*r?vw:b.c-2*r;if(add('fail',-1,sl,tg,`Poked above the ${nm} (${fmtP(lv)}) and closed back below${fl&&b.d>0?', buyers trapped':''}`)){s.f[key]=1;break}}
+   else if(dnOk&&b.l<=lv-A*.3&&b.c>lv){const sl=b.l-A*.1,r=b.c-sl,tg=vw!=null&&vw-b.c>=1.5*r?vw:b.c+2*r;if(add('fail',1,sl,tg,`Dipped below the ${nm} (${fmtP(lv)}) and closed back above${fl&&b.d<0?', sellers trapped':''}`)){s.f[key]=1;break}}}
   // 3 80% rule
   if(s.va&&!s.f.va80&&(el+tf)%(30*M)===0){const{vah,val}=s.va,ab=s.open>vah,be=s.open<val;
    if(ab||be){const bi=Math.round((el+tf)/(30*M)),ins=b.c<vah&&b.c>val;s.blk[bi]=ins;
-    if(ins&&s.blk[bi-1]){s.f.va80=1;if(ab)add('va80',-1,vah+A*.25,val,`Opened above yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`);
-     else add('va80',1,val-A*.25,vah,`Opened below yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`)}}}
+    if(ins&&s.blk[bi-1]){s.f.va80=1;if(ab)add('va80',-1,vah+A*.25,b.c-2*(vah+A*.25-b.c),`Opened above yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`);
+     else add('va80',1,val-A*.25,b.c+2*(b.c-val+A*.25),`Opened below yesterday's value area (${fmtP(val)}–${fmtP(vah)}) and two 30-minute periods closed back inside`)}}}
   // 4 VWAP trend pullback
   if(vw!=null&&el>=45*M&&left>=30&&i-20>=s.i0&&!(s.f.vwpb>b.t-30*M)){let ab=0;for(let j=i-20;j<i;j++)if(B[j].c>X[j].vw)ab++;const slope=vw-X[i-20].vw;
-   if(ab>=16&&slope>0&&b.l<=vw+A*.15&&b.c>vw&&b.c>b.o&&(!fl||b.d>0)){const sl=Math.min(b.l,vw)-A*.25;if(add('vwpb',1,sl,b.c+2*(b.c-sl),`Trend day above VWAP: pulled back to ${fmtP(vw)} and closed back up`))s.f.vwpb=b.t}
-   else if(ab<=4&&slope<0&&b.h>=vw-A*.15&&b.c<vw&&b.c<b.o&&(!fl||b.d<0)){const sl=Math.max(b.h,vw)+A*.25;if(add('vwpb',-1,sl,b.c-2*(sl-b.c),`Trend day below VWAP: pulled back to ${fmtP(vw)} and closed back down`))s.f.vwpb=b.t}}
+   if(ab>=16&&slope>0&&b.l<=vw+A*.15&&b.c>vw&&b.c>b.o&&(!fl||b.d>0)){const sl=Math.min(b.l,vw)-A*.25;if(add('vwpb',1,sl,null,`Trend day above VWAP: pulled back to ${fmtP(vw)} and closed back up`))s.f.vwpb=b.t}
+   else if(ab<=4&&slope<0&&b.h>=vw-A*.15&&b.c<vw&&b.c<b.o&&(!fl||b.d<0)){const sl=Math.max(b.h,vw)+A*.25;if(add('vwpb',-1,sl,null,`Trend day below VWAP: pulled back to ${fmtP(vw)} and closed back down`))s.f.vwpb=b.t}}
   if(!fl)continue;
   // 5 absorption at a level
   const L2=vw!=null&&sd>0?L.concat([['VWAP +2σ band',vw+2*sd],['VWAP −2σ band',vw-2*sd]]):L,rg=b.h-b.l,pos=rg>0?(b.c-b.l)/rg:.5;
@@ -776,7 +789,7 @@ function runEngine(B,tf,live){
  for(const t of T){let j=t.i+1;t.r=null;t.how='open';
   for(;j<n;j++){const b=B[j];
    if(t.dir>0?b.l<=t.sl:b.h>=t.sl){t.r=-1;t.how='stopped';break}
-   if(t.dir>0?b.h>=t.tp:b.l<=t.tp){t.r=Math.abs(t.tp-t.e)/t.risk;t.how='target';break}
+   if(t.tp!=null&&(t.dir>0?b.h>=t.tp:b.l<=t.tp)){t.r=Math.abs(t.tp-t.e)/t.risk;t.how='target';break}
    const nx=X[j+1];if(j+1<n&&(!nx.rth||nx.s!==t.s)){t.r=(b.c-t.e)*t.dir/t.risk;t.how='session close';break}}
   t.j=Math.min(j,n-1)}
  return{T,S,X};
@@ -785,19 +798,22 @@ function stratStats(list){const o={all:{n:0,w:0,R:0,gw:0,gl:0}};for(const s of S
  for(const x of list){if(x.r==null||!o[x.k])continue;for(const q of[o[x.k],o.all]){q.n++;q.R+=x.r;if(x.r>0){q.w++;q.gw+=x.r}else q.gl-=x.r}}return o}
 async function runBacktest(){const coin=cfg.coin;try{const end=Date.now(),j=await info({type:'candleSnapshot',req:{coin,interval:'5m',startTime:end-17*864e5,endTime:end}});
  const B=j.map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v}));if(coin!==cfg.coin||B.length<200)return;
- const R=runEngine(B,3e5,false);bt={coin,T:R.T,st:stratStats(R.T),from:B[0].t,to:B[B.length-1].t,days:R.S.length,at:Date.now()};renderRecord()}catch(e){}}
+ const R=runEngine(B,3e5,false),T=R.T.map(t=>t.r==null?t:{...t,r:t.r-COST/t.risk});bt={coin,T,st:stratStats(T),from:B[0].t,to:B[B.length-1].t,days:R.S.length,at:Date.now()};renderRecord()}catch(e){}}
 function runLive(init){if(!bars.length)return;eng=runEngine(bars,tfMs,true);
- if(!init&&!replaying){const i=bars.length-2;for(const t of eng.T)if(t.i===i)signal(t.k,t.dir,t.e,`${STRK[t.k].n} ${t.dir>0?'long':'short'}: ${t.why}. Stop ${fmtP(t.sl)}, target ${fmtP(t.tp)}.`,t.t,{sl:t.sl,tp:t.tp})}
+ if(!init&&!replaying){const i=bars.length-2;for(const t of eng.T)if(t.i===i)signal(t.k,t.dir,t.e,`${STRK[t.k].n} ${t.dir>0?'long':'short'}: ${t.why}. Stop ${fmtP(t.sl)}, ${t.tp==null?'hold to the 4:00 PM close':'target '+fmtP(t.tp)}.`,t.t,{sl:t.sl,tp:t.tp,end:t.s.o+390*6e4})}
  renderActive();renderRecord()}
 function resolveSigR(){let ch=false;const n=bars.length;for(const s of sigs){if(s.sl==null||s.rr!=null)continue;const i=findBar(s.barT);if(i<0)continue;const risk=Math.abs(s.px-s.sl);if(!risk){s.rr=0;ch=true;continue}
- for(let j=i+1;j<n-1;j++){const b=bars[j];if(s.dir>0?b.l<=s.sl:b.h>=s.sl){s.rr=-1;break}if(s.dir>0?b.h>=s.tp:b.l<=s.tp){s.rr=Math.abs(s.tp-s.px)/risk;break}if(j-i>=240){s.rr=(b.c-s.px)*s.dir/risk;break}}
+ for(let j=i+1;j<n-1;j++){const b=bars[j];if(s.end&&b.t>=s.end){s.rr=(bars[j-1].c-s.px)*s.dir/risk;break}if(s.dir>0?b.l<=s.sl:b.h>=s.sl){s.rr=-1;break}if(s.tp!=null&&(s.dir>0?b.h>=s.tp:b.l<=s.tp)){s.rr=Math.abs(s.tp-s.px)/risk;break}if(j-i>=240){s.rr=(b.c-s.px)*s.dir/risk;break}}
  if(s.rr!=null)ch=true}if(ch)saveSigs()}
 const fR=x=>(x>0?'+':'')+x.toFixed(2)+'R';
-function renderActive(){const el=$('setAct');if(!el)return;
+function renderTrend(){const el=$('trendNow');if(!el)return;const s=eng.S[eng.S.length-1],o=s&&nyOpenT(Date.now())===s.o?s:null;
+ if(!o||o.ta==null){el.innerHTML=dCl.length||!cfg.coin.startsWith('xyz:')?'Trend filter: waits for the 9:30 open.':'Trend filter: loading the last 20 closes…';return}
+ el.innerHTML=`Today is a <b class="${o.tr>0?'up':'dn'}">${o.tr>0?'buy day':'sell day'}</b>: the 9:30 open ${fmtP(o.open)} is ${o.tr>0?'above':'below'} the 20-day average of 4:00 PM closes (${fmtP(o.ta)}). Trend-filtered setups only take ${o.tr>0?'longs':'shorts'} today.`}
+function renderActive(){const el=$('setAct');if(!el)return;renderTrend();
  if(tfMs>9e5){el.innerHTML='<div class="mu">Setups run on 15s to 15m charts. Switch to 1m or 5m to see them.</div>';return}
  const open=eng.T.filter(t=>t.r==null),done=eng.T.filter(t=>t.r!=null&&Date.now()-t.t<20*36e5).slice(-8).reverse();
- el.innerHTML=(open.length?open.slice(-3).reverse().map(t=>{const cur=lastPx!=null?(lastPx-t.e)*t.dir/t.risk:0,rr=Math.abs(t.tp-t.e)/t.risk;
-  return`<div class="setc ${t.dir>0?'L':'S'}"><div class="sh"><b>${STRK[t.k].n}</b><span class="tagd ${t.dir>0?'L':'S'}">${t.dir>0?'LONG':'SHORT'}</span></div><div class="why">${esc(t.why)} · ${hm(t.t)}</div><div class="lv3"><div><span>Entry</span><b>${fmtP(t.e)}</b></div><div><span>Stop</span><b class="dn">${fmtP(t.sl)}</b></div><div><span>Target</span><b class="up">${fmtP(t.tp)}</b></div></div><div class="why">Target is ${rr.toFixed(1)}× the risk · now <b class="${cur>=0?'up':'dn'}">${fR(cur)}</b></div></div>`}).join('')
+ el.innerHTML=(open.length?open.slice(-3).reverse().map(t=>{const cur=lastPx!=null?(lastPx-t.e)*t.dir/t.risk:0,rr=t.tp==null?null:Math.abs(t.tp-t.e)/t.risk;
+  return`<div class="setc ${t.dir>0?'L':'S'}"><div class="sh"><b>${STRK[t.k].n}</b><span class="tagd ${t.dir>0?'L':'S'}">${t.dir>0?'LONG':'SHORT'}</span></div><div class="why">${esc(t.why)} · ${hm(t.t)}</div><div class="lv3"><div><span>Entry</span><b>${fmtP(t.e)}</b></div><div><span>Stop</span><b class="dn">${fmtP(t.sl)}</b></div><div><span>Target</span><b class="up">${tgtTxt(t)}</b></div></div><div class="why">${rr==null?'No fixed target: hold to the close unless stopped':`Target is ${rr.toFixed(1)}× the risk`} · now <b class="${cur>=0?'up':'dn'}">${fR(cur)}</b></div></div>`}).join('')
   :`<div class="mu">No setup active right now. ${cfg.coin.startsWith('xyz:')&&!sessInfo(Date.now()).open?'Setups only trigger during New York hours (9:30–4:00 ET, weekdays).':'Every bar close during New York hours is checked against all 7 strategies.'}</div>`)+
   (done.length?`<div class="subh">Earlier today</div>`+done.map(t=>`<div class="tr1"><span class="mu num">${hm(t.t)}</span><span>${STRK[t.k].n} <span class="${t.dir>0?'up':'dn'}">${t.dir>0?'long':'short'}</span></span><b class="${t.r>0?'up':'dn'} num">${fR(t.r)}</b></div>`).join(''):'')}
 function recTable(st,nm){const rows=STR.map(s=>[s,st[s.k]]).filter(([,q])=>q.n);if(!rows.length)return'';
@@ -808,14 +824,16 @@ function curve(list){const xs=list.filter(t=>t.r!=null).sort((a,b)=>a.t-b.t);if(
  return`<svg viewBox="0 0 ${W} ${H+4}" class="curve" role="img" aria-label="Cumulative result over ${xs.length} trades: ${c.toFixed(1)}R"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4252" stroke-dasharray="3 3"/><polyline fill="none" stroke="${c>=0?C.up:C.dn}" stroke-width="2" points="${pts.map(p=>(p[0]*sx).toFixed(1)+','+y(p[1])).join(' ')}"/></svg><div class="note" style="margin-top:2px">Running total of all backtest trades, in units of risk (R)</div>`}
 function renderRecord(){const bb=$('btBox');if(!bb)return;
  if(!bt)bb.innerHTML='<div class="mu">Running backtest on the last 17 days of 5-minute bars…</div>';
- else{const st=bt.st,best=STR.filter(s=>st[s.k].n>=5).sort((a,b)=>st[b.k].R/st[b.k].n-st[a.k].R/st[a.k].n)[0];
+ else{const st=bt.st;
   $('btInfo').textContent=`${bt.days} NY sessions · 5m bars`;
-  bb.innerHTML=st.all.n?`<p class="note" style="margin:0 0 8px">Every price-based strategy replayed bar by bar over ${new Date(bt.from).toLocaleDateString([], {month:'short',day:'numeric'})} – ${new Date(bt.to).toLocaleDateString([], {month:'short',day:'numeric'})}. A win is any trade that finished above zero. R = profit measured in units of the risk taken (+2R = made twice what the stop risked).</p>`+recTable(st,'Strategy')+curve(bt.T)+
-   (best?`<div class="pbx" style="margin-top:8px">Best so far: <b>${best.n}</b>, ${fR(st[best.k].R/st[best.k].n)} per trade over ${st[best.k].n} trades.</div>`:'')+
-   `<p class="note">Fees and slippage are not included, 17 days is a small sample, and order-flow strategies can’t be tested on candles. Treat this as a guide to what has worked recently, not a promise.</p>`:'<div class="mu">No trades in the backtest window.</div>'}
- const lv=sigs.filter(s=>s.rr!=null&&STRK[s.type]).map(s=>({k:s.type,r:s.rr,t:s.t})),ls=stratStats(lv);
- $('lvBox').innerHTML=ls.all.n?recTable(ls,'Strategy')+`<p class="note">Signals from this chart, scored when they hit their stop or target (or after 240 bars). Saved on this device.</p>`:'<div class="mu">No finished live setups yet. Each setup that fires is tracked to its stop or target here, so you build your own record over time.</div>'}
-function renderStratRules(){$('strRules').innerHTML=STR.map(s=>`<details class="rl"><summary><span class="chip">${s.L}</span> ${s.n}${s.flow?' <span class="chip">needs live flow</span>':''}</summary><dl class="kv2"><dt>Entry</dt><dd>${s.rule}</dd><dt>Stop</dt><dd>${s.stop}</dd><dt>Target</dt><dd>${s.tgt}</dd><dt>Evidence</dt><dd>${s.ev}</dd></dl></details>`).join('')+'<p class="note">All setups only trigger during the New York cash session (weekdays 9:30–4:00 ET) and not in its last 15 minutes. Open trades are closed at the session end. The letter is the marker shown on the chart.</p>'}
+  bb.innerHTML=(st.all.n?`<p class="note" style="margin:0 0 8px">Every price-based strategy replayed bar by bar over ${new Date(bt.from).toLocaleDateString([], {month:'short',day:'numeric'})} – ${new Date(bt.to).toLocaleDateString([], {month:'short',day:'numeric'})}. A win is any trade that finished above zero. R = profit measured in units of the risk taken (+2R = made twice what the stop risked), after ${COST} points of cost per trade.</p>`+recTable(st,'Strategy')+curve(bt.T)+
+   `<p class="note">17 days is far too small a sample to judge a setup: a few lucky days can make a losing setup look great. Judge them on the 8-year record below.</p>`:'<div class="mu">No trades in the backtest window yet. The tested setups trade on fewer days now, about one day in two for the opening range breakout.</div>')+longRec()}
+ const lv=sigs.filter(s=>s.rr!=null&&STRK[s.type]).map(s=>{const rk=Math.abs(s.px-s.sl);return{k:s.type,r:rk?s.rr-COST/rk:s.rr,t:s.t}}),ls=stratStats(lv);
+ $('lvBox').innerHTML=ls.all.n?recTable(ls,'Strategy')+`<p class="note">Signals from this chart, scored when they hit their stop or target, at the 4:00 PM close for setups without a target, or after 240 bars, minus ${COST} points of cost. Saved on this device.</p>`:'<div class="mu">No finished live setups yet. Each setup that fires is tracked to its stop or target here, so you build your own record over time.</div>'}
+function longRec(){const E={yes:'<b class="up">Edge</b>',no:'<span class="dn">No edge</span>'};
+ return`<div class="subh">8-year record</div><div class="scroll"><table><tr><th>Strategy</th><th>Trades</th><th>Win</th><th title="average result per trade in units of risk">Avg</th><th title="profit factor: money won ÷ money lost">PF</th><th title="profit factor on 2024–2026, data the rules were not tuned on">PF 24–26</th><th></th></tr>${STR.filter(s=>s.lt).map(s=>`<tr><td>${s.n}</td><td>${s.lt.n.toLocaleString('en-US')}</td><td>${s.lt.win}%</td><td class="${s.lt.avg>0?'up':s.lt.avg<0?'dn':''}">${s.lt.avg?fR(s.lt.avg):'0.00R'}</td><td>${s.lt.pf.toFixed(2)}</td><td>${s.lt.os.toFixed(2)}</td><td>${E[s.edge]}</td></tr>`).join('')}</table></div>
+ <p class="note">OANDA NAS100 5-minute bars, January 2019 to December 11 2026, current rules, ${COST} points of cost per trade. Rules were chosen on 2019–2023 only and then checked on 2024–2026. Only the opening range breakout made money on both. The three order-flow setups can’t be tested on candles: build their record live.</p>`}
+function renderStratRules(){$('strRules').innerHTML=STR.map(s=>`<details class="rl"><summary><span class="chip">${s.L}</span> ${s.n}${s.flow?' <span class="chip">needs live flow</span>':''}${s.edge==='yes'?' <span class="chip" style="color:var(--up)">tested edge</span>':s.edge==='no'?' <span class="chip" style="color:var(--dn)">no edge</span>':''}</summary><dl class="kv2"><dt>Entry</dt><dd>${s.rule}</dd><dt>Stop</dt><dd>${s.stop}</dd><dt>Target</dt><dd>${s.tgt}</dd><dt>Evidence</dt><dd>${s.ev}</dd></dl></details>`).join('')+'<p class="note">All setups only trigger during the New York cash session (weekdays 9:30–4:00 ET) and not in its last 15 minutes. Open trades are closed at the session end. Every setup is skipped when its stop would be under 0.1% of price (about 26 points), where a 3-point spread already costs more than a tenth of the risk. “Only with the 20-day trend” means: longs only when the 9:30 open is above the average of the last 20 closes at 4:00 PM, shorts only when it is below. The letter is the marker shown on the chart.</p>'}
 function renderPill(){const el=$('pill');const open=eng.T.filter(t=>t.r==null).slice(-1)[0];
  if(open){el.className='pill '+(open.dir>0?'L':'S');el.textContent=(open.dir>0?'▲ ':'▼ ')+STRK[open.k].n;return}
  if(pbState){el.className='pill'+(pbState.pc>=75?(pbState.up?' L':' S'):'');el.textContent=`Playbook: ${pbState.up?'long':'short'} ${pbState.pc.toFixed(0)}%`}else{el.className='pill';el.textContent='Playbook…'}}
@@ -879,7 +897,7 @@ function renderVerdict(){
  const b=bias,lst=bars[bars.length-1],dir=b>=25?1:b<=-25?-1:0;
  const big=b>=55?'Strong buying':b>=25?'Leaning bullish':b<=-55?'Strong selling':b<=-25?'Leaning bearish':'Balanced / two-sided';
  const sub=`Score ${b>0?'+':''}${b.toFixed(0)} · ${dir>0?'Buyers are the aggressors':dir<0?'Sellers are the aggressors':'Neither side has control. Wait for a break.'}`;
- const L=[];const os=eng.T.filter(t=>t.r==null).slice(-1)[0];if(os)L.push(`Active setup: ${STRK[os.k].n} ${os.dir>0?'long':'short'} (stop ${fmtP(os.sl)}, target ${fmtP(os.tp)})`);
+ const L=[];const os=eng.T.filter(t=>t.r==null).slice(-1)[0];if(os)L.push(`Active setup: ${STRK[os.k].n} ${os.dir>0?'long':'short'} (stop ${fmtP(os.sl)}, target ${tgtTxt(os)})`);
  if(lst.vw!=null)L.push(`Price is ${lastPx>=lst.vw?'above':'below'} VWAP (${fmtP(lst.vw)}) by ${fmtP(Math.abs(lastPx-lst.vw))} pts`);
  if(comp.cvd!=null)L.push(comp.cvd>15?'Aggressive buyers outweigh sellers over the last 10 bars':comp.cvd<-15?'Aggressive sellers outweigh buyers over the last 10 bars':'Buying and selling roughly even recently');
  if(comp.breadth!=null)L.push(`Big Nasdaq stocks: ${comp.breadth>15?'net buying':comp.breadth<-15?'net selling':'mixed'}`);
@@ -1066,11 +1084,11 @@ function draw(){
  if(cfg.lv&&SS){g.font='11px Inter,sans-serif';const xs=Math.max(0,TX(SS.o)),ln=[];if(isFinite(SS.orh))ln.push(['OR high',SS.orh,'#5fd3ff'],['OR low',SS.orl,'#5fd3ff']);if(SS.va)ln.push(['prior VAH',SS.va.vah,C.vi],['prior VAL',SS.va.val,C.vi],['prior POC',SS.va.poc,C.vi]);
   for(const[nm,p,col]of ln){if(p<lo||p>hi)continue;const y=Math.round(Y(p))+.5;g.strokeStyle=rgba(col,.55);g.setLineDash([2,3]);g.beginPath();g.moveTo(xs,y);g.lineTo(plotW,y);g.stroke();g.fillStyle=rgba(col,.95);g.fillText(nm,plotW-g.measureText(nm).width-6,y-4)}g.setLineDash([])}
  const at=cfg.sig?eng.T.filter(t=>t.r==null).slice(-1)[0]:null;
- if(at&&at.i<n){const x0=Math.max(0,X(at.i)),ye=Y(at.e),ys=Y(at.sl),yt=Y(at.tp),R=Math.abs(at.tp-at.e)/at.risk;
-  g.fillStyle=rgba(C.up,.09);g.fillRect(x0,Math.min(ye,yt),plotW-x0,Math.abs(yt-ye));g.fillStyle=rgba(C.dn,.09);g.fillRect(x0,Math.min(ye,ys),plotW-x0,Math.abs(ys-ye));
+ if(at&&at.i<n){const x0=Math.max(0,X(at.i)),ye=Y(at.e),ys=Y(at.sl),hasT=at.tp!=null,yt=hasT?Y(at.tp):ye,R=hasT?Math.abs(at.tp-at.e)/at.risk:0;
+  if(hasT){g.fillStyle=rgba(C.up,.09);g.fillRect(x0,Math.min(ye,yt),plotW-x0,Math.abs(yt-ye))}g.fillStyle=rgba(C.dn,.09);g.fillRect(x0,Math.min(ye,ys),plotW-x0,Math.abs(ys-ye));
   g.font='600 11px Inter,sans-serif';const up=at.dir>0;
-  for(const[p,col,t,dy]of[[at.e,'#e3e8f1','Entry '+fmtP(at.e),up?13:-5],[at.sl,C.dn,'Stop '+fmtP(at.sl)+' (−1R)',up?13:-5],[at.tp,C.up,'Target '+fmtP(at.tp)+' (+'+R.toFixed(1)+'R)',up?-5:13]]){const y=Math.round(Y(p))+.5;g.strokeStyle=col;g.beginPath();g.moveTo(x0,y);g.lineTo(plotW,y);g.stroke();g.fillStyle=col;g.fillText(t,x0+4,y+dy)}
-  g.fillStyle=up?C.up:C.dn;g.fillText(STRK[at.k].n+(up?' · long':' · short'),x0+4,ye+(up?-5:13))}}
+  for(const[p,col,t,dy]of[[at.e,'#e3e8f1','Entry '+fmtP(at.e),up?13:-5],[at.sl,C.dn,'Stop '+fmtP(at.sl)+' (−1R)',up?13:-5]].concat(hasT?[[at.tp,C.up,'Target '+fmtP(at.tp)+' (+'+R.toFixed(1)+'R)',up?-5:13]]:[])){const y=Math.round(Y(p))+.5;g.strokeStyle=col;g.beginPath();g.moveTo(x0,y);g.lineTo(plotW,y);g.stroke();g.fillStyle=col;g.fillText(t,x0+4,y+dy)}
+  g.fillStyle=up?C.up:C.dn;g.fillText(STRK[at.k].n+(up?' · long':' · short')+(hasT?'':' · hold to 4:00 PM close'),x0+4,ye+(up?-5:13))}}
  // unfinished auctions
  if(cfg.fp&&bw>=5){g.strokeStyle=C.acc;g.lineWidth=1.3;const dm=(x,y)=>{g.beginPath();g.moveTo(x,y-4);g.lineTo(x+4,y);g.lineTo(x,y+4);g.lineTo(x-4,y);g.closePath();g.stroke()};
   for(let i=from;i<=Math.min(to,n-2);i++){const u=unfin(bars[i]);if(!u)continue;const x=X(i);if(u.h)dm(x,Y(bars[i].h)-7);if(u.l)dm(x,Y(bars[i].l)+7)}g.lineWidth=1}
@@ -1199,7 +1217,7 @@ setInterval(pollCtx,10000);
 setInterval(()=>{idbFlush();renderHist()},5000);
 setInterval(()=>{if(bars.length)calcNPOC()},15000);
 setInterval(()=>{if(bars.length)loadMTF()},60000);
-setInterval(()=>{if(bars.length)runBacktest()},30*6e4);
+setInterval(()=>{if(bars.length){loadDaily();runBacktest()}},30*6e4);
 
 renderTF();renderTog();renderRules();renderPA();renderLog();
 window.__of={get eng(){return eng},get bt(){return bt},redraw(){dirty=true;renderPill();renderActive()},get bars(){return bars},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get heat(){return heat},zigzag,ewCount};
