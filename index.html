@@ -804,18 +804,28 @@ function onTrades(arr){
 function recOI(t,oi){const i=findBar(t);if(i<0)return;const b=bars[i];if(t>=b.t+tfMs)return;if(b.oiO==null)b.oiO=oi;b.oi=oi}
 function onCtx(d){if(d.coin!==cfg.coin||!d.ctx)return;ctx=Object.assign({},ctx,d.ctx);const oi=+d.ctx.openInterest,t=Date.now();if(!isFinite(oi))return;
  recOI(t,oi);if(t-lastOiT>=5000){lastOiT=t;const s={t,oi};oiS.push(s);pendO.push(s);if(oiS.length>60000)oiS.splice(0,10000)}}
-function onBook(d){if(d.coin!==cfg.coin)return;book={b:d.levels[0].map(l=>[+l.px,+l.sz,l.n]),a:d.levels[1].map(l=>[+l.px,+l.sz,l.n])};ui.dom=1}
-function onHeat(d){if(d.coin!==cfg.coin)return;const t=d.time||Date.now();if(t-lastHeatT<1000)return;lastHeatT=t;
- const lv=[...d.levels[0],...d.levels[1]],arr=new Float64Array(lv.length*2);let mx=0;
- lv.forEach((l,i)=>{arr[i*2]=+l.px;arr[i*2+1]=+l.sz;if(+l.sz>mx)mx=+l.sz});
- if(lv.length>2){const ps=lv.map(l=>+l.px).sort((a,b)=>a-b);let md=Infinity;for(let i=1;i<ps.length;i++){const df=ps[i]-ps[i-1];if(df>0&&df<md)md=df}if(isFinite(md))heatBucket=md}
+// The quick book feed (l2) sends the whole book once, then only what changed, about twice a second. The older one (l2Book) sends the whole
+// book, but now only every 18 seconds: it repairs the book if a change got lost, and is all that older browsers get.
+const unpack=async s=>JSON.parse(await new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+function bookFeed(name,sig,on){
+ const coin=cfg.coin;let bk=null,at=0,line=Promise.resolve();
+ const read=async m=>{const d=m.data,s=m.channel==='l2Book'?d:d.s;
+  if(s){if(s.time>=at){bk=s.levels.map(x=>x.map(l=>[+l.px,+l.sz]));at=s.time;on(coin,bk,at)}return}
+  const u=d.u||await unpack(d.c);if(u.t<=at)return;at=u.t;if(!bk)return;
+  bk=bk.map((x,i)=>{const r=new Map(x.filter((_,k)=>!u.r[i].includes(k)));for(const l of u.l[i])r.set(+l.p,+l.s);return[...r].sort((a,b)=>i?a[0]-b[0]:b[0]-a[0])});on(coin,bk,at)};
+ return new Feed(name,[...(self.DecompressionStream?[{type:'l2',c:coin,...(sig&&{s:sig})}]:[]),{type:'l2Book',coin,...(sig&&{nSigFigs:sig})}],m=>{if(m.channel==='l2'||m.channel==='l2Book')line=line.then(()=>read(m)).catch(()=>{bk=null})});
+}
+function onBook(coin,lv){if(coin!==cfg.coin)return;book={b:lv[0],a:lv[1]};ui.dom=1}
+function onHeat(coin,bk,t){if(coin!==cfg.coin||t-lastHeatT<1000)return;lastHeatT=t;
+ const lv=[...bk[0],...bk[1]],arr=new Float64Array(lv.length*2);let mx=0;
+ lv.forEach((l,i)=>{arr[i*2]=l[0];arr[i*2+1]=l[1];if(l[1]>mx)mx=l[1]});
+ if(lv.length>2){const ps=lv.map(l=>l[0]).sort((a,b)=>a-b);let md=Infinity;for(let i=1;i<ps.length;i++){const df=ps[i]-ps[i-1];if(df>0&&df<md)md=df}if(isFinite(md))heatBucket=md}
  hMax=Math.max(mx,hMax*.997);heat.push({t,l:arr});if(heat.length>14400)heat.splice(0,1800);if(cfg.heat)dirty=true}
-function onBreadth(arr){for(const x of arr){let s=breadth[x.coin];if(!s)s=breadth[x.coin]={px:0,q:[]};const n=+x.px*+x.sz;s.px=+x.px;s.q.push({t:x.time,s:x.side==='B'?n:-n,n})}}
+function onBreadth(arr){for(const x of arr){let s=breadth[x.coin];if(!s)s=breadth[x.coin]={px:0,q:[],ids:new Set()};if(s.ids.has(x.tid))continue;s.ids.add(x.tid);if(s.ids.size>6000)s.ids=new Set([...s.ids].slice(-3000));const n=+x.px*+x.sz;s.px=+x.px;s.q.push({t:x.time,s:x.side==='B'?n:-n,n})}}
 function startFeeds(){
  feeds.forEach(f=>f.close());
  feeds=[new Feed('Trades + open interest · '+symShort(),[{type:'trades',coin:cfg.coin},{type:'activeAssetCtx',coin:cfg.coin}],m=>{if(m.channel==='trades')onTrades(m.data);else if(m.channel==='activeAssetCtx')onCtx(m.data)}),
-  new Feed('Order book · '+symShort(),[{type:'l2Book',coin:cfg.coin}],m=>m.channel==='l2Book'&&onBook(m.data)),
-  new Feed('Heatmap book (aggregated)',[{type:'l2Book',coin:cfg.coin,nSigFigs:heatSig}],m=>m.channel==='l2Book'&&onHeat(m.data))];
+  bookFeed('Order book · '+symShort(),0,onBook),bookFeed('Heatmap book (aggregated)',heatSig,onHeat)];
  feeds[0].back=t=>refill(t-5000);
  startBreadth();
 }
@@ -1701,7 +1711,7 @@ setInterval(()=>{if(bars.length)calcNPOC()},15000);
 setInterval(()=>{if(!bars.length)return;const r=refDay();if(days.length&&r&&r.len===390&&r.o>days[days.length-1].o&&Date.now()>r.o+396*6e4)again(loadDays)},60000);
 
 renderTF();renderTog();renderRules();renderPA();renderLog();
-window.__of={get eng(){return eng},get bars(){return bars},get B5(){return B5},get days(){return days},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get sets(){return sets},get gz(){return gz},get odc(){return odc},get feeds(){return feeds},get zones(){return eng.Z},trends,calcMTF,flowOf,renderDays,get refN(){return refN},set h4c(x){h4c=x},get dcl(){return dcl},set dcl(x){dcl=x},dayLine,dayDir,orbGate,syncRec,resyncRec,recList,mergeRec,reflow,get rec(){return rec},get trades(){return trades},get bigs(){return bigs},get oiS(){return oiS},get recMin(){return recMin},pstat,renderSetList,renderPlan,STR,set days(x){days=x},set B5(x){B5=x},redraw(){dirty=true;renderPill();renderActive()},zigzag,ewCount,runEngine,setDays,nyCal,sessInfo,oddsNow,moveAt,mvBase,pAbove,jumpOf,dayReview,halves,renderReview,get cfg(){return cfg},pTouch,refill,report,runSetups,costAt,sigAt,adrAt,valueArea,dir4};
+window.__of={get eng(){return eng},get bars(){return bars},get B5(){return B5},get days(){return days},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get sets(){return sets},get gz(){return gz},get odc(){return odc},get feeds(){return feeds},get zones(){return eng.Z},get book(){return book},get heat(){return heat},get breadth(){return breadth},trends,calcMTF,flowOf,renderDays,get refN(){return refN},set h4c(x){h4c=x},get dcl(){return dcl},set dcl(x){dcl=x},dayLine,dayDir,orbGate,syncRec,resyncRec,recList,mergeRec,reflow,get rec(){return rec},get trades(){return trades},get bigs(){return bigs},get oiS(){return oiS},get recMin(){return recMin},pstat,renderSetList,renderPlan,STR,set days(x){days=x},set B5(x){B5=x},redraw(){dirty=true;renderPill();renderActive()},zigzag,ewCount,runEngine,setDays,nyCal,sessInfo,oddsNow,moveAt,mvBase,pAbove,jumpOf,dayReview,halves,renderReview,get cfg(){return cfg},pTouch,refill,report,runSetups,costAt,sigAt,adrAt,valueArea,dir4};
 start();
 }
 </script>
