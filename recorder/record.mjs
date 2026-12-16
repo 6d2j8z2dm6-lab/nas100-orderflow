@@ -65,6 +65,8 @@ function connect(name) {
   return () => { if (up) drop('may have missed trades'); };
 }
 let renew = [];
+// The order book and the big stocks (see extra.mjs), saved every 15 minutes. No fault in there may reach the recording of the trades.
+let extra = null, extraAt = 0; const aside = f => { try { return f(); } catch (e) { log('order book and big stocks:', e.stack); } };
 
 // ---------- files on the data branch ----------
 const at = p => join(OUT, p), read = p => existsSync(at(p)) ? JSON.parse(readFileSync(at(p), 'utf8')) : null;
@@ -102,6 +104,7 @@ async function verify(lim) {
 async function save(last) {
   const lim = Math.floor((Date.now() - 2000) / MIN) * MIN, share = await verify(lim); // whole minutes only
   const mine = [...hours.values()].filter(h => h.t0 + HOUR > saved - 3 * MIN).map(h => ({ t0: h.t0, min: h.min.map((m, i) => h.t0 + (i + 1) * MIN <= lim ? m : null) })).filter(h => h.min.some(Boolean));
+  let more = extra && (last || lim - extraAt >= 15 * MIN);
   const ok = await publish('Order flow up to ' + new Date(lim).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET', () => {
     const ix = index(), now = Date.now(), days = new Set();
     for (const h of mine) {
@@ -113,8 +116,9 @@ async function save(last) {
     for (const r in ix.runs) if (now - ix.runs[r][2] > 12 * HOUR) delete ix.runs[r];
     if (last) delete ix.runs[ID]; else ix.runs[ID] = [START, until, now];
     if (mine.length) ix.last = Math.max(ix.last, lim); ix.updated = now; write('index.json', ix);
+    if (more) more = aside(() => { extra.save(extraAt, lim, read, write); return extra.note(); });
   });
-  if (ok) saved = lim;
+  if (ok) saved = lim; if (ok && more) { extraAt = lim; log('order book and big stocks saved ·', more); }
   if (share != null && share < .98) renew.forEach((f, i) => setTimeout(f, i * 10000)); // one after the other, so one of them is always listening
   log(ok ? 'saved' : 'NOT saved', 'up to', new Date(lim).toISOString().slice(11, 16), '·', heard, 'trades heard' + (share == null ? '' : ' · ' + (share * 100).toFixed(2) + '% of the exchange’s volume while connected'));
   return ok;
@@ -173,6 +177,7 @@ if (until <= START) { log('New York is closed, nothing to record'); await catchU
 else if (onDuty()) log('run', onDuty(), 'is recording, nothing to do');
 else {
   log('recording', COIN, 'until', new Date(until).toISOString().slice(11, 16), 'UTC, started by', process.env.WHY || 'hand'); renew = [connect('A'), connect('B')];
+  import('./extra.mjs').then(m => { extra = m.start(BYHAND > 0); }).catch(e => log('no order book and big stocks this time:', e.stack)); // nothing waits for it
   await catchUp();
   for (;;) {
     const next = Math.ceil((Date.now() + 20000) / SAVE) * SAVE + LAG; if (!stop) await rest(Math.min(next, until) - Date.now());
