@@ -4,7 +4,7 @@ Written by the recorder (`recorder/record.mjs` and `.github/workflows/recorder.y
 
 | File | What it holds |
 |---|---|
-| `index.json` | Which hours exist (`hours`: day, UTC hour, then number of entries and complete minutes), how many minutes of each New York session were recorded completely (`cov`: recorded, session length), the end of the last recorded minute (`last`) and the recorders running now (`runs`: start, planned end, last save) |
+| `index.json` | Which hours exist (`hours`: day, UTC hour, then number of entries and complete minutes), how many minutes of each New York session were recorded completely (`cov`: recorded, session length), the end of the last recorded minute (`last`), the last session in `results.json` (`scored`) and the recorders running now (`runs`: start, planned end, last save) |
 | `trades/DAY/HH.json` | Every trade of one UTC hour |
 | `candles/DAY.json` | 5-minute candles from the previous session's close to this one's (the exchange only keeps 17 days) |
 | `five.json` | Buying and selling per 5-minute bar and 5-point price row, last 16 sessions |
