@@ -1,0 +1,27 @@
+name: Wake the recorder
+
+# The alarm clock of "Record NAS100 order flow". GitHub holds every run of this for 4 hours before it starts (Settings,
+# Environments, "recorder-alarm", Wait timer), which uses no computer. Then it sets the next alarm and, from 5 AM New York
+# time until the close, starts the recorder. Two alarms are always set, so that one may fail.
+# If no run is waiting here any more, "Run workflow" sets a new alarm.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    environment:
+      name: recorder-alarm
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }} # the newest version, because this was started hours ago
+      - run: exec node recorder/wake.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

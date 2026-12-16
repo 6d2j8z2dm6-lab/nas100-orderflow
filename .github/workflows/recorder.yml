@@ -1,11 +1,11 @@
 name: Record NAS100 order flow
 
 # On weekdays this listens to the public Hyperliquid feed during New York hours and saves who was buying and who was
-# selling to the "data" branch, where the page reads it. GitHub starts scheduled jobs late and sometimes not at all (on
-# the first morning it skipped both of its starts), so there are many: whichever comes first records, the others see that
-# and stop within seconds. Times are UTC and cover 8 AM until the close in New York, in summer and in winter. A job may
-# run 6 hours at most, so a shift that ends before the close starts the next one itself.
-# To pause it all: Actions, this workflow, "…", Disable.
+# selling to the "data" branch, where the page reads it. The alarm clock in wake.yml starts it every morning. GitHub's own
+# schedule below stays as a second way in, but it skipped every start on its first day. However many start, only one
+# records: the others see that and stop within seconds. Times are UTC and cover 8 AM until the close in New York, in
+# summer and in winter. A job may run 6 hours at most, so a shift that ends before the close starts the next one itself.
+# To pause it all: Actions, this workflow, "…", Disable. After Enable the alarm clock picks it up again.
 on:
   schedule:
     - cron: '13,28,43,58 11-14 * * 1-5'

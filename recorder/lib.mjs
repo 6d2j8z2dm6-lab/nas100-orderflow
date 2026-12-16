@@ -31,6 +31,9 @@ export function session(t) {
   const o = d + (nyOff(d + 15 * HOUR) + 9.5) * HOUR, len = cal.early.has(d) ? 210 : 390;
   return { day: new Date(d).toISOString().slice(0, 10), o, c: o + len * MIN, len };
 }
+// Should a recorder be at work now? From 4½ hours before the open until just before the close. The alarm in wake.mjs goes off
+// every 4 hours, so at least one of them falls into the time before the open.
+export const due = t => { const s = session(t); return !!s && t >= s.o - 270 * MIN && t < s.c - 10 * MIN; };
 
 // ---------- one hour of trades ----------
 // In memory: {t0, min: 60 × (null | {ok, x: [{t, p, z, k}], oi: [[t, lots]]})}
