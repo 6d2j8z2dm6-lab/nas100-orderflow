@@ -1,19 +1,15 @@
 name: Record NAS100 order flow
 
 # On weekdays this listens to the public Hyperliquid feed during New York hours and saves who was buying and who was
-# selling to the "data" branch, where the page reads it. Times are New York time. A job may run 6 hours at most, so a
-# second one takes over around noon. The other two are spares, because GitHub sometimes starts scheduled jobs late or
-# skips one: they stop by themselves when they are not needed. To pause it all: Actions, this workflow, "…", Disable.
+# selling to the "data" branch, where the page reads it. GitHub starts scheduled jobs late and sometimes not at all (on
+# the first morning it skipped both of its starts), so there are many: whichever comes first records, the others see that
+# and stop within seconds. Times are UTC and cover 8 AM until the close in New York, in summer and in winter. A job may
+# run 6 hours at most, so a shift that ends before the close starts the next one itself.
+# To pause it all: Actions, this workflow, "…", Disable.
 on:
   schedule:
-    - cron: '53 7 * * 1-5'
-      timezone: 'America/New_York'
-    - cron: '7 9 * * 1-5'
-      timezone: 'America/New_York'
-    - cron: '11 12 * * 1-5'
-      timezone: 'America/New_York'
-    - cron: '19 13 * * 1-5'
-      timezone: 'America/New_York'
+    - cron: '13,28,43,58 11-14 * * 1-5'
+    - cron: '21,51 15-20 * * 1-5'
   workflow_dispatch:
     inputs:
       minutes:
@@ -22,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   record:
@@ -36,3 +33,5 @@ jobs:
       - run: exec node recorder/record.mjs
         env:
           MINUTES: ${{ inputs.minutes }}
+          GITHUB_TOKEN: ${{ github.token }}
+          WHY: ${{ github.event.schedule || github.event_name }}

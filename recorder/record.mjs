@@ -15,6 +15,7 @@ const ID = process.env.TAG || process.env.GITHUB_RUN_ID + '.' + process.env.GITH
 const BYHAND = +process.env.MINUTES || 0;                 // started by hand: record right now, for this many minutes
 const FIRST = '2026-12-16';                               // the first session on record
 const SAVE = 5 * MIN, LONGEST = 345 * MIN;                // GitHub stops any job after 6 hours
+const ROOM = 60 * MIN;                                    // with less time left than this, somebody else has to take over
 const START = Date.now(), LAG = 4000 + Math.random() * 15000;
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a), pause = ms => new Promise(r => setTimeout(r, ms));
 const info = async body => { const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
@@ -118,11 +119,25 @@ async function save(last) {
   log(ok ? 'saved' : 'NOT saved', 'up to', new Date(lim).toISOString().slice(11, 16), '·', heard, 'trades heard' + (share == null ? '' : ' · ' + (share * 100).toFixed(2) + '% of the exchange’s volume while connected'));
   return ok;
 }
-// Runs overlap on purpose. The one that can stay longest keeps going, the others stop once it has been saving for a while.
+// GitHub starts scheduled jobs late or not at all, so there are many starts a day and only one recorder is needed.
+// A new one stops at once when a recorder that saved in the last minutes will last until the close or for another hour.
+const healthy = () => { const now = Date.now(), runs = index().runs; return Object.keys(runs).filter(id => id !== ID && now - runs[id][2] < 11 * MIN).map(id => [id, ...runs[id]]); };
+const onDuty = () => healthy().find(([, , to]) => to >= until || to - Date.now() > ROOM)?.[0];
+// Shifts overlap. The one that can stay longest keeps going, the others stop once it has been saving for a while.
 function relief() {
-  const now = Date.now(), runs = index().runs, u = Math.floor(until / SAVE);
-  for (const id in runs) { const [from, to, beat] = runs[id], v = Math.floor(to / SAVE); if (id !== ID && now - beat < 11 * MIN && now - from > 9 * MIN && (v > u || v === u && (from < START || from === START && id < ID))) return id; }
+  const now = Date.now(), u = Math.floor(until / SAVE);
+  for (const [id, from, to] of healthy()) { const v = Math.floor(to / SAVE); if (now - from > 9 * MIN && (v > u || v === u && (from < START || from === START && id < ID))) return id; }
   return null;
+}
+// A shift that ends before New York closes starts the next one itself, because that does not depend on GitHub's schedule.
+let called = 0;
+async function callRelief() {
+  const now = Date.now(); if (BYHAND || !today || until >= today.c || until - now > ROOM || now - called < 12 * MIN || healthy().some(([, , to]) => to > until)) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/recorder.yml/dispatches`, { method: 'POST', signal: AbortSignal.timeout(20000),
+      headers: { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN, Accept: 'application/vnd.github+json' }, body: JSON.stringify({ ref: process.env.GITHUB_REF_NAME }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200)); called = now; log('asked the next shift to start');
+  } catch (e) { log('could not start the next shift:', e.message); }
 }
 
 // ---------- after the close ----------
@@ -155,15 +170,15 @@ process.on('uncaughtException', e => log('unexpected:', e.stack)); process.on('u
 const today = session(START); until = BYHAND ? START + Math.min(BYHAND * MIN, LONGEST) : today ? Math.min(START + LONGEST, today.c + 3 * MIN) : 0;
 let failed = false;
 if (until <= START) { log('New York is closed, nothing to record'); await catchUp(); }
-else if (relief()) log('run', relief(), 'is already recording and will last at least as long, nothing to do');
+else if (onDuty()) log('run', onDuty(), 'is recording, nothing to do');
 else {
-  log('recording', COIN, 'until', new Date(until).toISOString().slice(11, 16), 'UTC'); renew = [connect('A'), connect('B')];
+  log('recording', COIN, 'until', new Date(until).toISOString().slice(11, 16), 'UTC, started by', process.env.WHY || 'hand'); renew = [connect('A'), connect('B')];
   await catchUp();
   for (;;) {
     const next = Math.ceil((Date.now() + 20000) / SAVE) * SAVE + LAG; if (!stop) await rest(Math.min(next, until) - Date.now());
     const end = stop || Date.now() >= until - 1000, ok = await save(end);
     if (end) { failed = !ok || !heard; break; }
-    const r = ok && relief(); if (r) { log('run', r, 'has taken over'); failed = !await save(true); break; }
+    await callRelief(); const r = ok && relief(); if (r) { log('run', r, 'has taken over'); failed = !await save(true); break; }
   }
   if (!failed) await catchUp();
 }
