@@ -584,7 +584,7 @@ async function loadDays(){
 function setDays(Q,now){
  const by=new Map(),h4=new Map(),cl=new Map();
  for(const k of Q){h4.set(Math.floor(k.t/144e5),k.c);const o=nyOpenT(k.t),ln=sessLen(o);if(!ln||k.t>=o+ln*6e4)continue;if(o+ln*6e4<=now)cl.set(o,k.c);if(ln!==390)continue;
-  let s=by.get(o);if(!s)by.set(o,s={o,open:k.o,h:-Infinity,l:Infinity,n:0,mv:{},c:0});s.h=Math.max(s.h,k.h);s.l=Math.min(s.l,k.l);s.c=k.c;s.n++;const m=(k.t-o)/6e4+15;if(m%30===0)s.mv[m]=Math.abs(k.c/s.open-1)}
+  let s=by.get(o);if(!s)by.set(o,s={o,open:k.o,h:-Infinity,l:Infinity,n:0,mv:{},v:0,c:0});s.v+=hv(k);s.h=Math.max(s.h,k.h);s.l=Math.min(s.l,k.l);s.c=k.c;s.n++;const m=(k.t-o)/6e4+15;if(m%30===0)s.mv[m]=Math.abs(k.c/s.open-1)}
  days=[...by.values()].filter(s=>s.n>=25&&s.o+390*6e4<=now).sort((a,b)=>a.o-b.o);h4c=[...h4];dcl=[...cl];
 }
 const last14=o=>{const q=[];for(let i=days.length-1;i>=0&&q.length<14;i--)if(days[i].o<o)q.push(days[i]);return q};
@@ -604,8 +604,10 @@ const dTouch=(p,s)=>s*Math.pow(p===.2?1.28155:.67449,1/.9); // distance with a 5
 const pAbove=(lv,px,s)=>{const z=(px-lv)/s/Math.SQRT2;return clamp(.5+Math.sign(z)*.5*erf(Math.abs(z)),0,1)}; // chance the session ends above a price: 50% when price is right at it
 const pctS=p=>p>.99?'>99%':p<.01?'<1%':Math.round(p*100)+'%';
 const mvS=m=>{const x=clamp(m/5,0,78),i=Math.min(77,Math.floor(x));return(MV[i]+(MV[i+1]-MV[i])*(x-i))/1e3},hv=b=>b.h>b.l?Math.log(b.h/b.l)**2:0,lnc=x=>Math.log(clamp(x,.02,50));
-// how much an ordinary session moved lately: the last 12 full ones before o, added up bar by bar
-function mvBase(o){const q=[];for(let i=eng.S.length-1;i>=0&&q.length<12;i--){const s=eng.S[i];if(s.o>=o||s.len!==390||s.i1-s.i0<75)continue;let v=0;for(let j=s.i0;j<=s.i1;j++)v+=hv(B5[j]);q.push(v)}return q.length>=5?q.reduce((a,x)=>a+x,0)/q.length:null}
+// how much an ordinary session moved lately: the last 12 full days before o from 15-minute bars (they reach back far enough), put on the 5-minute scale with the sessions both have
+function mvBase(o){const q=last14(o).slice(0,12);if(q.length<8)return null;const D=new Map(q.map(d=>[d.o,d.v]));let a=0,b=0,n=0;
+ for(const s of eng.S){const d=D.get(s.o);if(!(d>0)||s.len!==390||s.i1-s.i0<75)continue;for(let i=s.i0;i<=s.i1;i++)a+=hv(B5[i]);b+=d;n++}
+ return q.reduce((x,d)=>x+d.v,0)/q.length*(n>=3?a/b:.95)}
 // the forecast m minutes after the open o (negative: before it). j: the newest 5-minute bar to count, fr: how much of that bar has passed
 function moveAt(o,len,m,j,fr){
  const q=last14(o);if(q.length<8)return null;const rg=d=>d.h-d.l,av=q.reduce((a,d)=>a+rg(d),0)/q.length,R=Math.pow(rg(q[0])/av,.135)*Math.pow(q.slice(0,5).reduce((a,d)=>a+rg(d),0)/5/av,.4); // yesterday and the last 5 days say more about today than the 14-day average alone
