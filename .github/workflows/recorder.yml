@@ -1,0 +1,38 @@
+name: Record NAS100 order flow
+
+# On weekdays this listens to the public Hyperliquid feed during New York hours and saves who was buying and who was
+# selling to the "data" branch, where the page reads it. Times are New York time. A job may run 6 hours at most, so a
+# second one takes over around noon. The other two are spares, because GitHub sometimes starts scheduled jobs late or
+# skips one: they stop by themselves when they are not needed. To pause it all: Actions, this workflow, "…", Disable.
+on:
+  schedule:
+    - cron: '53 7 * * 1-5'
+      timezone: 'America/New_York'
+    - cron: '7 9 * * 1-5'
+      timezone: 'America/New_York'
+    - cron: '11 12 * * 1-5'
+      timezone: 'America/New_York'
+    - cron: '19 13 * * 1-5'
+      timezone: 'America/New_York'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Minutes to record right now (leave empty to record until the New York close)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: flow
+      - run: exec node recorder/record.mjs
+        env:
+          MINUTES: ${{ inputs.minutes }}

@@ -241,7 +241,7 @@ details.rl table{margin-top:8px}
    <section><h3>Positioning <span class="mu">open interest, last 15 bars</span></h3><div id="oiRead" class="mu">Collecting open interest…</div></section>
   </div>
   <div class="tab" id="t-setups">
-   <section><h3>What to watch for <span class="mu">checked every 5 min</span></h3><div id="setAct"><div class="mu">Loading 5-minute history…</div></div></section>
+   <section><h3>What to watch for <span class="mu">checked every 5 min</span></h3><div id="setAct"><div class="mu">Loading 5-minute history…</div></div><p class="note" id="recNote" hidden></p></section>
    <section><h3>How each setup did <span class="mu">made per $1 lost</span></h3>
     <p class="note" style="margin:0 0 4px"><span id="setNote"></span>Tested on past prices, after costs. Above $1.00 made money, below it lost. Tap a setup for its record and exact rules.</p>
     <div id="setList"></div>
@@ -321,7 +321,7 @@ details.rl table{margin-top:8px}
     <h4>Setups and their record</h4><p>Setups are always checked on 5-minute bars, the timeframe they were tested on, whatever chart you are looking at. “$1.23” means the winners made $1.23 for every $1 the losers cost, risking the same amount on every trade (the trend day setup: the same size on every trade). A setup is skipped when its stop would be closer than 0.1% of price, about 26 points, because costs would eat too much of it. Setups with no edge start with alerts off, but they still show in the list and are still scored.</p>
     <h4>Opening range breakout</h4><p>The first 5 minutes of trading set a range. The first 5-minute bar that closes outside it, in the day’s direction, is the entry. The stop sits in the middle of that range and there is no target: the trade is held to the 4:00 ET close. Most of these trades lose a little. The profit comes from days that keep going, so closing winners early removes what made it work.</p>
     <h4>Trend day breakout</h4><p>Follows the rules published in <a href="https://ideas.repec.org/p/chf/rpseri/rp2497.html" target="_blank" rel="noopener" style="color:var(--bl)">“Beat the Market” (Zarattini, Aziz, Barbon, 2024)</a>. The idea: most days stay inside a normal band around the open, and the ones that leave it tend to keep going. This page adds one rule of its own: only in the day’s direction.</p>
-    <h4>Copy my results</h4><p>In the Stats tab. Everything the page records stays on this device, so this is how you hand it to Claude: copy, paste, and ask what is working for you.</p>
+    <h4>Copy my results</h4><p>In the Stats tab. Your alerts, signals and gauge readings stay on this device, so this is how you hand them to Claude: copy, paste, and ask what is working for you.</p>
     <h4>Playbook checklist</h4><p>Ticks off, live, the things worth having on your side before a trade. ✓ = yes, ½ = partly, ✗ = no. If the day’s direction or the 4-hour trend points the other way, the score is held back. It also shows where the idea is wrong (nearest level against you) and the first level in the way. It is a checklist, not a tested strategy.</p>
     <h4>The verdict at the top</h4><p>One read of the market, combining the things in “What's driving it” into a score from −100 to +100. Above +25 buyers are pushing, below −25 sellers are. It describes what is happening now. Whether it also predicts what comes next is checked live in the Stats tab.</p>
     <h4><span class="sw" style="background:var(--up)"></span>Footprint (zoom in)</h4><p>Each candle split into price rows. Left number = contracts sold aggressively at that price, right = bought aggressively. A bright number is an imbalance: one side traded 3× more than the other diagonally. Three or more in a row form a shaded zone. Yellow box = the bar's busiest price.</p>
@@ -330,7 +330,7 @@ details.rl table{margin-top:8px}
     <h4>Volume profile (right side of chart)</h4><p>How much traded at each price on screen. POC = the busiest price. Value area (VAH–VAL) = where 70% traded.</p>
     <h4><span class="sw" style="background:var(--vi)"></span>VWAP and bands</h4><p>Volume-weighted average price since the session start, widely used as fair value. Bands at 1 and 2 standard deviations show stretched prices.</p>
     <h4>Heatmap (behind candles)</h4><p>Resting limit orders in the book over time. Bright yellow streaks are big walls of orders. If price stalls at a wall, it is defending; if the wall vanishes as price arrives, it may have been a bluff.</p>
-    <h4>Bubbles</h4><p>Large aggressive orders. Green = a buyer lifted the offer, red = a seller hit the bid. Size = dollar value.</p>
+    <h4>Bubbles</h4><p>Large aggressive orders. Green = a buyer lifted the offer, red = a seller hit the bid. Size = dollar value. When there are many, the largest on screen are drawn: zoom in to see more.</p>
     <h4>Signal letters</h4><p><b>A</b> absorption: heavy selling at a low that fails to push price down (or the reverse). <b>S</b> stacked imbalance. <b>D</b> delta divergence. <b>B</b> bias crossing its threshold. <b>E</b> Elliott wave event. Signals switched off in Alerts are not drawn. Larger markers are setups.</p>
     <h4><span class="sw" style="background:var(--acc)"></span>Elliott waves</h4><p>Swings are found automatically and the best-fitting count is labelled 1–5 (trend) and A–B–C (correction). Dashed lines are Fibonacci targets for the current wave; the red dotted line is where the count is wrong. The last label can still change. In testing, its calls were right 49–51% of the time (1,369 calls in New York hours), so use it as a map of the swings so far, not a forecast. Its alert starts switched off.</p>
     <h4>EMA 9/21, RSI, ATR</h4><p>EMA 9 above 21 = short-term momentum is up. RSI above 70 / below 30 = stretched. ATR = average bar size, useful for stop distance.</p>
@@ -338,7 +338,7 @@ details.rl table{margin-top:8px}
     <h4>First-hour range (IB)</h4><p>The high and low of 9:30–10:30 ET, also called the initial balance. After a break, price reached the 1.5× line on about half of days and the 2× line on about a quarter.</p>
     <h4>Unfinished auction (small ◇ at a bar's high or low)</h4><p>Both buyers and sellers were still trading at the very extreme of the bar, so the auction may not have finished there.</p>
     <h4>Market hours</h4><p>Nasdaq trades 9:30–16:00 ET on weekdays. The page knows US market holidays and the 1:00 pm early closes. Outside those hours this contract keeps trading on its own with thinner liquidity, and prices can jump when New York opens.</p>
-    <h4>Saved history</h4><p>Order flow is saved on this device for 3 days. If your phone sleeps or the connection drops, the page refills the missed candles by itself when it comes back, but the buy and sell detail for that stretch is gone.</p>
+    <h4>Recorder and saved history</h4><p>On weekdays a recorder on GitHub saves every NAS100 trade, from before the 9:30 ET open until just after the 4:00 ET close, whether or not you have the page open. Your phone and computer both load it, so they show the same order flow and the same setup record. If your phone sleeps, the missed stretch fills back in within about 10 minutes. Outside those hours order flow is saved only on this device, while the page is open, for 3 days.</p>
     <p class="note">Data is the Hyperliquid xyz:XYZ100 perpetual, a live crypto-exchange contract tracking the Nasdaq-100. Its price and volume differ from CME NQ futures and CFDs. The 8-year setup test used OANDA NAS100 5-minute bars from January 2019 to December 11, 2026, with 3 points of cost per trade. The 2026 checks used 5-minute NAS100 prices from another exchange that tracked real Nasdaq futures closely, with about 5 points of cost. Educational tool, not financial advice.</p>
    </section>
   </div>
@@ -446,18 +446,18 @@ function addTo(b,tr,end){
   if(tr.px>b.h)b.h=tr.px;if(tr.px<b.l)b.l=tr.px;b.v+=tr.sz;b.n++;
   if(tr.t>=b.lt){b.c=tr.px;b.lt=tr.t}
  }
- const e=b.fp.get(tr.px);if(e){tr.b?e[1]+=tr.sz:e[0]+=tr.sz}else b.fp.set(tr.px,tr.b?[0,tr.sz]:[tr.sz,0]);
- b.d+=tr.b?tr.sz:-tr.sz;b.fv+=tr.sz;b.ver++;
+ addFlow(b,tr);
 }
+function addFlow(b,tr){const e=b.fp.get(tr.px);if(e){tr.b?e[1]+=tr.sz:e[0]+=tr.sz}else b.fp.set(tr.px,tr.b?[0,tr.sz]:[tr.sz,0]);b.d+=tr.b?tr.sz:-tr.sz;b.fv+=tr.sz;b.ver++}
 function applyTrade(tr){const b=ensureBar(bucket(tr.t),tr.px);if(b)addTo(b,tr,histEnd)}
-function agg(b,row){
- if(!b.fp)return null;const key=row+'|'+b.ver;if(b._ak===key)return b._ag;
+function agg(b,row,R=cfg.imb){
+ if(!b.fp)return null;const key=row+'|'+R+'|'+b.ver;if(b._ak===key)return b._ag;
  const m=new Map();
  for(const[p,e]of b.fp){const k=rk(Math.floor(p/row+1e-9)*row);const r=m.get(k);if(r){r[0]+=e[0];r[1]+=e[1]}else m.set(k,[e[0],e[1]])}
  const ks=[...m.keys()].sort((a,c)=>a-c),rows=[];let max=0,poc=null;
  if(ks.length){const lo=ks[0],steps=Math.min(400,Math.round((ks[ks.length-1]-lo)/row));
   for(let s=0;s<=steps;s++){const p=rk(lo+s*row),r=m.get(p)||[0,0];rows.push({p,s:r[0],b:r[1]});const t=r[0]+r[1];if(t>max){max=t;poc=p}}}
- const tiny=max*.06||1e-9,R=cfg.imb;
+ const tiny=max*.06||1e-9;
  for(let j=0;j<rows.length;j++){const r=rows[j];
   const below=j>0?rows[j-1].s:0,above=j<rows.length-1?rows[j+1].b:0;
   r.ib=r.b>0&&r.b>=R*Math.max(below,tiny);r.is=r.s>0&&r.s>=R*Math.max(above,tiny)}
@@ -587,7 +587,7 @@ async function refill(from){
  try{
   if(HIST[tf]){const[j,t]=await snap(HIST[tf],ms);if(id===loadId&&tf===cfg.tf){patch(bars,j,ms,t);histEnd=t}}
   if(id===loadId&&B5.length){const[j,t]=await snap('5m',T5);if(id===loadId){patch(B5,j,T5,t);end5=t}}
-  if(id===loadId){gap=false;refN++;compute();rebuildZones();evalSigs();runSetups(false);dirty=true}
+  if(id===loadId){gap=false;refN++;compute();rebuildZones();evalSigs();runSetups(false);dirty=true;resyncRec()}
  }catch(e){setTimeout(()=>{if(id===loadId)refill(from)},6000)}
  refBusy=false;
 }
@@ -599,8 +599,9 @@ function calcNPOC(){
   let hit=false;for(let i=s.i1+1;i<n;i++)if(B5[i].l<=p&&B5[i].h>=p){hit=true;break}if(!hit)out.push({p,t:s.o+s.len*6e4,k:s.o})}
  npocs=out.slice(-6);
 }
+const whole=b=>!b.est||b.fv>=b.v*.97; // every trade of the bar is on record
 function unfin(b){
- if(!b.fp||b.est||b.fv<=0||b.fp.size<2)return null;if(b._uk===b.ver)return b._u;
+ if(!b.fp||!whole(b)||b.fv<=0||b.fp.size<2)return null;if(b._uk===b.ver)return b._u;
  let mx=-Infinity,mn=Infinity;for(const p of b.fp.keys()){if(p>mx)mx=p;if(p<mn)mn=p}
  const eh=b.fp.get(mx),el=b.fp.get(mn);b._u={h:eh[0]>0&&eh[1]>0,l:el[0]>0&&el[1]>0};b._uk=b.ver;return b._u;
 }
@@ -646,7 +647,7 @@ function evalBar(i){
  if(p.e9!=null){if(p.e9<=p.e21&&b.e9>b.e21)signal('ema',1,b.c,'EMA 9 crossed above EMA 21: short-term momentum turning up',b.t);
   else if(p.e9>=p.e21&&b.e9<b.e21)signal('ema',-1,b.c,'EMA 9 crossed below EMA 21: short-term momentum turning down',b.t)}
  if(!b.fp||b.fv<=0||b.est)return;
- let ad=0,av=0,k=0;for(let j=i-1;j>=0&&k<20;j--){const x=bars[j];if(x.fp&&x.fv>0&&!x.est){ad+=Math.abs(x.d);av+=x.fv;k++}}
+ let ad=0,av=0,k=0;for(let j=i-1;j>=0&&k<20;j--){const x=bars[j];if(isLive(x)){ad+=Math.abs(x.d);av+=x.fv;k++}}
  if(k>=8){ad/=k;av/=k;const rg=b.h-b.l,pos=rg>0?(b.c-b.l)/rg:.5;let lo5=Infinity,hi5=-Infinity;for(let j=Math.max(0,i-5);j<i;j++){lo5=Math.min(lo5,bars[j].l);hi5=Math.max(hi5,bars[j].h)}
   if(Math.abs(b.d)>1.8*ad&&b.fv>1.2*av){
    if(b.d<0&&pos>=.5&&b.l<=lo5)signal('absorb',1,b.c,`Bullish absorption at ${fmtP(b.l)}: ${fv(-b.d)} sold aggressively but bar closed in its upper half. Passive buyers soaked it up.`,b.t);
@@ -736,7 +737,7 @@ async function pollCtx(){
 }
 function onTrades(arr){
  const groups=new Map();
- for(const x of arr){if(x.coin!==cfg.coin||tidSet.has(x.tid))continue;tidSet.add(x.tid);tidQ.push(x.tid);if(tidQ.length>30000)tidSet.delete(tidQ.shift());
+ for(const x of arr){if(x.coin!==cfg.coin||tidSet.has(x.tid)||recMin.has(Math.floor(x.time/6e4)))continue;tidSet.add(x.tid);tidQ.push(x.tid);if(tidQ.length>30000)tidSet.delete(tidQ.shift());
   const tr={t:x.time,px:+x.px,sz:+x.sz,b:x.side==='B',id:x.tid};trades.push(tr);pendT.push(tr);applyTrade(tr);add5(tr);
   const lat=Date.now()-x.time;if(lat<60000){stat.latS+=lat;stat.latN++}
   if(lastPx!=null&&tr.px!==lastPx)tickDir=tr.px>lastPx?1:-1;prevPx=lastPx;lastPx=tr.px;checkPA(prevPx,lastPx);
@@ -744,7 +745,7 @@ function onTrades(arr){
   if(g){g.sz+=tr.sz;g.not+=tr.sz*tr.px;g.px=tr.px;g.n++}else groups.set(key,{t:tr.t,b:tr.b,sz:tr.sz,not:tr.sz*tr.px,px:tr.px,n:1})}
  if(trades.length>400000)trades.splice(0,50000);
  for(const g of groups.values()){tape.unshift(g);
-  if(g.not>=cfg.big/4){bigs.push(g);if(bigs.length>1500)bigs.splice(0,300)}
+  if(g.not>=cfg.big/4){bigs.push(g);if(bigs.length>5000)bigs.splice(0,500)}
   if(g.not>=cfg.big&&g.t>startT-5000)notify('big',`Large ${g.b?'BUY':'SELL'} ${fu(g.not)} (${fv(g.sz)} @ ${fmtP(g.px)}${g.n>1?', swept '+g.n+' fills':''})`,g.b?1:-1)}
  if(tape.length>300)tape.length=300;
  dirty=true;ui.tape=1;
@@ -785,9 +786,9 @@ async function loadMeta(){
  lastPx=px;
 }
 async function loadHist(){
- bars=[];histEnd=0;replaying=true;
+ const id=loadId,tf=cfg.tf;bars=[];histEnd=0;replaying=true;
  if(HIST[cfg.tf]){try{const now=Date.now();const j=await info({type:'candleSnapshot',req:{coin:cfg.coin,interval:HIST[cfg.tf],startTime:now-1500*tfMs,endTime:now}});
-  histEnd=now;bars=j.map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v,d:0,fv:0,n:k.n,lt:0,fp:null,est:true,ver:0}))}catch(e){}}
+  histEnd=now;bars=j.map(k=>({t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c,v:+k.v,d:0,fv:0,n:k.n,lt:0,fp:null,est:true,ver:0}))}catch(e){setTimeout(()=>{if(id===loadId&&tf===cfg.tf&&!histEnd)loadHist()},15e3)}}
  for(const tr of trades)applyTrade(tr);
  for(const s of oiS)recOI(s.t,s.oi);
  replaying=false;compute();updEW(true);rebuildZones();
@@ -800,14 +801,71 @@ async function loadSaved(){
  try{const rt=await info({type:'recentTrades',coin:cfg.coin});for(const x of rt){if(seen.has(x.tid))continue;seen.add(x.tid);const tr={t:x.time,px:+x.px,sz:+x.sz,b:x.side==='B',id:x.tid};trades.push(tr);pendT.push(tr)}}catch(e){}
  trades.sort((a,b)=>a.t-b.t);oiS.sort((a,b)=>a.t-b.t);
  for(const tr of trades.slice(-30000)){tidSet.add(tr.id);tidQ.push(tr.id)}
+ recMin=new Set();recTag=new Map();if(isNQ()){const R=(await recSaved()).filter(j=>j.t0+36e5>Date.now()-KEEP);for(const j of R)recTag.set(j.t0,tagOf(j));mergeRec(R)}
  if(trades.length)lastPx=trades[trades.length-1].px;
  idbPrune();renderHist();
 }
-function renderHist(){const n=trades.length;$('histInfo').textContent=!idb?'Saving is not available in this browser (private mode?). Order flow starts fresh each visit.':n?`${n.toLocaleString()} trades saved on this device since ${new Date(trades[0].t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}. Kept for 3 days. Times the page was closed show plain candles.`:'Nothing saved yet. Order flow is saved on this device from now on (3 days).'}
+const etHM=t=>new Date(t).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})+' ET';
+function renderHist(){
+ const n=trades.length,own=!idb?'This browser does not let the page save anything (private mode?).':isNQ()?(rec.err?'This device':'Outside those hours this device')+' saves what it sees while the page is open, for 3 days.':n?`${n.toLocaleString()} trades saved on this device since ${new Date(trades[0].t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}. Kept for 3 days. Times the page was closed show plain candles.`:'Nothing saved yet. Order flow is saved on this device from now on (3 days).';
+ const x=rec.ix,k=x?Object.keys(x.cov).length:0,late=x&&x.last&&sessInfo(Date.now()).open&&sessInfo(rec.at).open&&rec.at-x.last>25*6e4;
+ const g=!isNQ()?'':rec.err?'The recordings could not be loaded just now, so this shows only what this device saw. ':!x?'Loading the recordings… ':!k?'A recorder on GitHub saves every NAS100 trade on weekdays, from before the open until the 4:00 ET close. It starts with the next session. ':`A recorder on GitHub saves every NAS100 trade on weekdays, from before the open until the 4:00 ET close, so every device shows the same history. ${k} session${k>1?'s':''} so far, last saved ${etHM(x.last)}. ${late?'It is running late right now. ':''}`;
+ $('histInfo').textContent=g+own;
+ const q=$('recNote');if(q){q.hidden=!isNQ()||!rec.err&&!k;q.className=late||rec.err?'warn':'note';q.textContent=rec.err?'The recordings could not be loaded just now. Order flow from before you opened the page may be missing.':late?`The recorder is running late: last save ${etHM(x.last)}. Order flow from before you opened the page may be missing.`:k?`Order flow recorded in ${k} session${k>1?'s':''}, last saved ${etHM(x.last)}.`:''}}
+// ---------- recordings: order flow saved by the recorder on GitHub, so every device shows the same history ----------
+// Written on weekdays during New York hours by recorder/record.mjs. The format is described in README.md on the data branch.
+const REC='https://raw.githubusercontent.com/6d2j8z2dm6-lab/nas100-orderflow/data/',isNQ=()=>cfg.coin==='xyz:XYZ100';
+let rec={ix:null,at:0,res:null,five:'',err:false},recT=0,recN=0,liveFrom=0,recMin=new Set(),recTag=new Map(); // recMin: minutes that come from a recording
+const recGet=async p=>{const r=await fetch(REC+p,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json()};
+const recKey=t0=>'rec|'+ckey(cfg.coin,t0),tagOf=j=>j.x.length/3+','+(j.m.match(/1/g)||[]).length;
+const recSaved=()=>new Promise(r=>{if(!idb)return r([]);try{const out=[],a='rec|'+cfg.coin+'|',rq=idb.transaction('c').objectStore('c').openCursor(IDBKeyRange.bound(a,a+'~'));rq.onsuccess=()=>{const c=rq.result;if(c){out.push(c.value);c.continue()}else r(out)};rq.onerror=()=>r([])}catch(e){r([])}});
+// Put recorded hours into the page's own history. Minute by minute, whichever heard more trades wins. Returns the minutes that changed.
+function mergeRec(list){
+ const own=new Map(),R=new Map(),chg=new Set(),M=t=>Math.floor(t/6e4);if(!list.length)return chg;
+ for(const tr of trades){const m=M(tr.t);own.set(m,(own.get(m)||0)+tr.sz)}
+ for(const j of list){const x=j.x;let t=j.t0,p=0,g=null;for(let i=0;i<x.length;i+=3){const d=x[i];if(d>0)t+=d;p+=x[i+1];const b=x[i+2]>0,sz=Math.abs(x[i+2])*j.lot,px=rk(p*j.tick),m=M(t);let r=R.get(m);if(!r)R.set(m,r={v:0,x:[],g:[]});
+   r.v+=sz;r.x.push({t,px,sz,b});if(d||!i||!g)r.g.push(g={t,b,sz,not:sz*px,px,n:1});else{g.sz+=sz;g.not+=sz*px;g.px=px;g.n++}}}
+ for(const[m,r]of R)if(r.v>(own.get(m)||0)*1.001)chg.add(m);
+ if(chg.size){const out=q=>!chg.has(M(q.t)),T=trades.filter(out),G=bigs.filter(out);for(const m of chg){const r=R.get(m);recMin.add(m);for(const q of r.x)T.push(q);for(const q of r.g)if(q.not>=cfg.big/4)G.push(q)}
+  trades=T.sort((a,b)=>a.t-b.t);bigs=G.sort((a,b)=>a.t-b.t).slice(-5000)}
+ const has=new Set(oiS.map(s=>M(s.t)));let n=oiS.length;for(const j of list){let s=j.t0/1e3,v=0;for(let i=0;i<j.oi.length;i+=2){s+=j.oi[i];v+=j.oi[i+1];if(!has.has(M(s*1e3))){oiS.push({t:s*1e3,oi:v*j.lot});chg.add(M(s*1e3))}}}
+ if(oiS.length>n)oiS.sort((a,b)=>a.t-b.t);return chg;
+}
+// Rebuild the buy and sell detail of the bars those minutes belong to. Prices and volume stay as the exchange reported them.
+function reflow(chg){
+ const both=[[B5,T5]];if(HIST[cfg.tf])both.push([bars,tfMs]);else loadHist();
+ for(const[A,w]of both){const hit=new Set(),ms=[...chg].sort((a,b)=>a-b);let i=0;for(const m of ms){while(i<A.length&&A[i].t+w<=m*6e4)i++;if(i<A.length&&A[i].t<=m*6e4)hit.add(i)}
+  for(const i of hit){const b=A[i];b.fp=new Map();b.d=b.fv=0;b.oi=b.oiO=null;b.ver++}
+  i=0;for(const tr of trades){while(i<A.length&&A[i].t+w<=tr.t)i++;if(i>=A.length)break;if(A[i].t<=tr.t&&hit.has(i))addFlow(A[i],tr)}}
+ for(const s of oiS)recOI(s.t,s.oi);
+ vpK='';compute();rebuildZones();runSetups(false);dirty=true;
+}
+// Sessions older than the trades kept here: buying and selling per 5-minute bar, for the setups
+function fillFive(f){
+ let n=0;for(const d in f.days){const o=openOf(Date.parse(d+'T00:00Z'));f.days[d].forEach((r,i)=>{if(!r)return;const k=idx(B5,o+i*T5),b=k<0?null:B5[k];if(!b)return;let v=0;for(let j=1;j<r.length;j++)v+=r[j];if(b.fv>=v*f.lot*.999)return;
+  b.fp=new Map();b.d=b.fv=0;for(let j=1;j<r.length;j+=2)if(r[j]||r[j+1]){b.fp.set((r[0]+(j-1)/2)*f.row,[r[j]*f.lot,r[j+1]*f.lot]);b.d+=(r[j+1]-r[j])*f.lot;b.fv+=(r[j+1]+r[j])*f.lot}b.ver++;n++})}return n}
+const recOn=()=>!!rec.ix&&Object.values(rec.ix.runs).some(r=>Date.now()-r[2]<12*6e4); // a recorder is working right now
+async function syncRec(){
+ clearTimeout(recT);if(!isNQ()||!bars.length)return;const id=loadId;let ix=null;try{ix=await recGet('index.json')}catch(e){}if(id!==loadId)return;
+ if(!ix){rec.err=Date.now()-rec.at>36e5;renderHist();if(recN<8){recN++;recT=setTimeout(syncRec,6e4)}return}
+ rec.ix=ix;rec.at=Date.now();rec.err=false;const want=[];
+ for(const d in ix.hours)for(const h in ix.hours[d]){const t0=Date.parse(d+'T'+h+':00Z');if(t0+36e5>Date.now()-KEEP&&recTag.get(t0)!==String(ix.hours[d][h]))want.push([`trades/${d}/${h}.json`,String(ix.hours[d][h])])}
+ const all=await Promise.all(want.map(([p])=>recGet(p).catch(()=>null))),got=all.filter(Boolean),old=want.some(([,g],i)=>!all[i]||tagOf(all[i])!==g);if(id!==loadId)return; // old: GitHub may hand out a copy that is a few minutes behind its index
+ for(const j of got){recTag.set(j.t0,tagOf(j));try{idb&&idb.transaction('c','readwrite').objectStore('c').put(j,recKey(j.t0))}catch(e){}}
+ const chg=mergeRec(got);if(chg.size)reflow(chg);
+ const done=ix.scored;if(done&&rec.five!==done){const[f,r]=await Promise.all(['five.json','results.json'].map(p=>recGet(p).catch(()=>null)));if(id!==loadId)return;rec.five=done;if(r)rec.res=r;if(f&&fillFive(f))runSetups(false);else renderSetList()}
+ renderHist();
+ if((old||recOn()&&ix.last<liveFrom)&&recN<8){recN++;recT=setTimeout(syncRec,15e4)} // the recorder saves every 5 minutes: come back for the stretch just before this page went live
+}
+const resyncRec=()=>{liveFrom=Date.now();recN=0;clearTimeout(recT);recT=setTimeout(syncRec,300)};
+// every finished trade on record for a setup, after costs
+function recList(k){const o=[],D=rec.res&&isNQ()?rec.res.days:{};for(const d in D)for(const t of D[d].T)if(t[0]===k)o.push({k,dir:t[1],t:t[2],e:t[3],sl:t[4],tp:t[5],tl:t[6],pts:t[7]-costAt(t[3]),how:t[8]});return o}
+const recDays=()=>rec.res&&isNQ()?Object.keys(rec.res.days).sort():[],dShort=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+
 let loadId=0;
 async function start(){
  const id=++loadId;feeds.forEach(f=>f.close());feeds=[];
- idbFlush();pendT=[];pendO=[];pendCoin=cfg.coin;trades=[];tidSet=new Set();tidQ=[];tape=[];bigs=[];heat=[];hMax=1;book={b:[],a:[]};zones=[];ew=null;ewKey='';lastSig={};startT=Date.now();lastPx=null;oiS=[];lastOiT=0;npocs=[];mtf={};pinI=-1;B5=[];days=[];h4c=[];dcl=[];odc=null;gap=false;eng={T:[],S:[],X:[],dir:[]};loadSets();renderActive();renderSetList();renderGauge();
+ idbFlush();pendT=[];pendO=[];pendCoin=cfg.coin;trades=[];tidSet=new Set();tidQ=[];tape=[];bigs=[];heat=[];hMax=1;book={b:[],a:[]};zones=[];ew=null;ewKey='';lastSig={};startT=Date.now();lastPx=null;oiS=[];lastOiT=0;npocs=[];mtf={};pinI=-1;B5=[];days=[];h4c=[];dcl=[];odc=null;gap=false;eng={T:[],S:[],X:[],dir:[]};rec.five='';clearTimeout(recT);loadSets();renderActive();renderSetList();renderGauge();
  $('symName').textContent=symLabel();$('symSub').textContent=cfg.coin+' · Hyperliquid perpetual';$('symIn').value=cfg.coin;document.title=symShort()+' order flow';
  setVerdict('Loading…','Fetching market data');
  try{await loadMeta()}catch(e){setVerdict('Could not load '+cfg.coin,'Check the symbol in ⚙, or your connection. Trying again… '+e.message);setTimeout(()=>{if(id===loadId)start()},8000);return}
@@ -817,7 +875,11 @@ async function start(){
  await loadHist();if(id!==loadId)return;
  view.off=6;view.man=false;startFeeds();dirty=true;loadMTF();
  await Promise.all([again(loadDays),again(load5)]);if(id!==loadId)return;
- costUI();runSetups(false);compute();dirty=true;
+ costUI();runSetups(false);compute();dirty=true;resyncRec();
+ while(!days.length||!B5.length){ // the exchange refuses requests for a while after too many reloads: keep asking for what is missing
+  await new Promise(r=>setTimeout(r,2e4));if(id!==loadId)return;
+  await Promise.all([days.length||again(loadDays,0),B5.length||again(load5,0)]);if(id!==loadId)return;
+  if(B5.length){runSetups(false);compute();dirty=true;resyncRec()}}
 }
 async function changeTF(tf){cfg.tf=tf;tfMs=TFS[tf];save();renderTF();loadSigs();lastSig={};await loadHist();view.off=6;view.man=false;renderStats();renderSigs();dirty=true}
 
@@ -872,7 +934,7 @@ const STR=[
    x:`Rules published by ${lnk(PAPER,'Zarattini, Aziz and Barbon (2024)')}, plus today’s direction. <b>It could still be luck:</b> in both tests the true average could be slightly below zero. Trades against the day’s direction lost money, apart from one giant rebound on April 9, 2025, which this rule would have missed.`}},
  {k:'absl',n:'Absorption at a level',sn:'Absorption',L:'L',flow:true,rule:'At a key level (prior day, opening range, first hour, prior value area or the VWAP ±2σ bands), a 5-minute bar with heavy aggressive selling (delta −25% or worse) still closes in its upper half and above the level: passive buyers are absorbing it. Mirror image at resistance.',stop:'Beyond the bar extreme (+0.15× ATR)',tgt:'2× the risk'},
  {k:'trap',n:'Delta trap',sn:'Delta trap',L:'T',flow:true,rule:'A bar makes a new 20-bar high with strong aggressive buying (delta +30% or more), then the next bar closes below its low: those buyers are trapped. Mirror image at a low.',stop:'Beyond the trap bar extreme (+0.1× ATR)',tgt:'2× the risk'},
- {k:'zret',n:'Stacked zone retest',sn:'Zone retest',L:'R',flow:true,rule:'Price comes back into a stacked-imbalance zone at least 3 bars after it formed and closes back out of it in the zone’s direction, with delta agreeing.',stop:'Other side of the zone (+0.1× ATR)',tgt:'2× the risk'},
+ {k:'zret',n:'Stacked zone retest',sn:'Zone retest',L:'R',flow:true,rule:'Price comes back into a stacked-imbalance zone from New York hours at least 3 bars after it formed and closes back out of it in the zone’s direction, with delta agreeing.',stop:'Other side of the zone (+0.1× ATR)',tgt:'2× the risk'},
  {k:'fail',n:'Failed breakout (trapped traders)',sn:'Failed breakout',L:'F',flow:false,rule:'Price pokes through a key level (prior day high/low, opening range, first hour or the prior value area edge) by at least 0.3× ATR, but the 5-minute bar closes back on the other side. Only until 11:00 ET and only in today’s direction.',stop:'Just beyond the poke (bar extreme + 0.1× ATR)',tgt:'VWAP if it is at least 1.5× the risk away, otherwise 2× the risk',
   ev:{c:'no',lab:'Lost money in testing',sub:'8 years · 35% won',pf:.90,
    rows:[['8 years, 2019–2026','behind in 7 of 8 years',944,35,.90],['Of those, 2024–2026','',null,null,.93],['Second price feed, 2026','from March, different exchange',92,30,0.76]],
@@ -885,7 +947,7 @@ const STR=[
   ev:{c:'no',lab:'Break-even in testing',sub:'8 years · 43% won',pf:1.00,
    rows:[['8 years, 2019–2026','about 17 trades a year',136,43,1.00],['Of those, 2024–2026','',null,null,.93],['Second price feed, 2026','from March, different exchange',10,30,0.69]],
    x:'Despite the name, it won 43% of the time, not 80%.'}}];
-for(const q of STR)if(q.flow)q.ev={c:'na',lab:'Not tested yet',sub:'no record yet',rows:[],x:'Past candles do not show who was buying and who was selling, so this one can only be scored from now on. Every one that fires is recorded on this device. Also skipped when the 4-hour trend points the other way.'};
+for(const q of STR)if(q.flow)q.ev={c:'na',lab:'Not tested yet',sub:'no record yet',rows:[],x:'Past candles do not show who was buying and who was selling, so this one can only be scored from recorded order flow. On NAS100 a recorder does that after every close, whether or not the page was open. Give it a couple of months before you trust the number. Also skipped when the 4-hour trend points the other way.'};
 const STRK=Object.fromEntries(STR.map(s=>[s.k,s]));
 const isLive=b=>!!(b.fp&&b.fv>0&&(!b.est||b.fv>=b.v*.5));
 const autoCost=p=>p*(cfg.coin.startsWith('xyz:')?2e-4:1e-3),costAt=p=>{const c=(cfg.cost||{})[cfg.coin];return c!=null&&isFinite(c)?c:autoCost(p)}; // round trip in points: fees both ways plus the spread (ordinary crypto markets charge more)
@@ -915,9 +977,9 @@ function runEngine(B,nowT=Date.now()){
  for(let i=0;i<n;i++){const b=B[i];
   const pb=i?B[i-1].c:b.o,tr=Math.max(b.h-b.l,Math.abs(b.h-pb),Math.abs(b.l-pb));if(b.v>0)atr=atr==null?tr:atr+(tr-atr)/14;
   const fl=isLive(b),dr=fl?b.d/b.fv:0;
-  if(i<=last){for(const z of zs)if(!z.end&&(z.dir>0?b.c<z.lo:b.c>z.hi))z.end=b.t;
-   if(fl){const q=agg(b,cfg.row);if(q)for(const st of q.stacks)zs.push({lo:st.lo,hi:st.hi,dir:st.dir,t:b.t,end:null})}}
   const o=nyOpenT(b.t),len=lens[o]??(lens[o]=sessLen(o)),rth=len>0&&b.t<o+len*M;
+  if(i<=last){for(const z of zs)if(!z.end&&(z.dir>0?b.c<z.lo:b.c>z.hi))z.end=b.t;
+   if(fl&&rth){const q=agg(b,isNQ()?5:cfg.row,3);if(q)for(const st of q.stacks)zs.push({lo:st.lo,hi:st.hi,dir:st.dir,t:b.t,end:null})}}
   if(s&&s.td&&(!rth||s.o!==o)){fin(s.td,s.i1,B[s.i1].c,'closed at the end of the session');s.td=null}
   if(rth&&(!s||s.o!==o)){if(s){prev=s;cl.set(s.o,s.c)}s={o,len,ta:avg20(cl,o),tr:0,i0:i,i1:i,h:-Infinity,l:Infinity,orh:-Infinity,orl:Infinity,ibh:-Infinity,ibl:Infinity,open:b.o,c:b.c,prev,pv:0,v:0,pv2:0,f:{},blk:{},td:null};
    s.va=prev?(prev.pf===undefined?(prev.pf=valueArea(B,prev.i0,prev.i1)):prev.pf):null;if(s.ta!=null&&b.t-o<9e5)s.tr=b.o>s.ta?1:-1;S.push(s)}
@@ -965,7 +1027,7 @@ function runEngine(B,nowT=Date.now()){
    if(dr<=-.25&&pos>=.5&&b.l<=lv+A*.15&&b.l>=lv-A*.5&&b.c>=lv){const sl=b.l-A*.15;if(add('absl',1,sl,b.c+2*(b.c-sl),`Heavy selling (${(dr*100).toFixed(0)}% delta) absorbed at the ${nm} ${fmtP(lv)}`)){s.f[key]=b.t;break}}
    if(dr>=.25&&pos<=.5&&b.h>=lv-A*.15&&b.h<=lv+A*.5&&b.c<=lv){const sl=b.h+A*.15;if(add('absl',-1,sl,b.c-2*(sl-b.c),`Heavy buying (+${(dr*100).toFixed(0)}% delta) absorbed at the ${nm} ${fmtP(lv)}`)){s.f[key]=b.t;break}}}
   // delta trap
-  const p=B[i-1];if(isLive(p)&&i>=22&&!(s.f.trap>b.t-10*M)){const pr=p.d/p.fv;let hh=-Infinity,ll=Infinity;for(let j=i-21;j<i-1;j++){hh=Math.max(hh,B[j].h);ll=Math.min(ll,B[j].l)}
+  const p=B[i-1];if(isLive(p)&&X[i-1].rth&&i>=22&&!(s.f.trap>b.t-10*M)){const pr=p.d/p.fv;let hh=-Infinity,ll=Infinity;for(let j=i-21;j<i-1;j++){hh=Math.max(hh,B[j].h);ll=Math.min(ll,B[j].l)}
    if(pr>=.3&&p.h>=hh&&b.c<p.l){const sl=p.h+A*.1;if(add('trap',-1,sl,b.c-2*(sl-b.c),`New high with strong buying (+${(pr*100).toFixed(0)}% delta), then a close below that bar's low: buyers trapped`))s.f.trap=b.t}
    else if(pr<=-.3&&p.l<=ll&&b.c>p.h){const sl=p.l-A*.1;if(add('trap',1,sl,b.c+2*(b.c-sl),`New low with strong selling (${(pr*100).toFixed(0)}% delta), then a close above that bar's high: sellers trapped`))s.f.trap=b.t}}
   // stacked zone retest
@@ -1065,18 +1127,21 @@ const GRP=[['yes','Ahead over 8 years'],['pt','Promising, less data'],['na','Nee
 function renderSetList(){
  const box=$('setList');if(!box)return;const openK=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.k)),ss=eng.S.filter(s=>s.tr&&Date.now()>=s.o+s.len*6e4).length;
  const col=p=>p==null?'mu':p>1.005?'up':p<.995?'dn':'',row=(nm,x,n,w,p)=>`<tr><td>${nm}${x?`<small class="mu" style="display:block">${x}</small>`:''}</td><td>${n==null?'':n.toLocaleString('en-US')}</td><td>${w==null||!n?'':w.toFixed(0)+'%'}</td><td class="${col(p)}">${usd(p)}</td></tr>`;
- const item=s=>{const E=s.ev,R=pstat(eng.T.filter(t=>t.k===s.k&&t.pts!=null)),V=pstat(sets.filter(t=>t.k===s.k&&t.pts!=null));
-  return`<details class="rl" data-k="${s.k}"${openK.has(s.k)?' open':''}><summary class="stl"><span class="chip">${s.L}</span><span>${s.n}<small>${E.sub}${V.n?` · ${V.n} live`:''}</small></span><b class="num ${col(E.pf)}">${usd(E.pf)}</b></summary>
-  <table><tr><th>After costs</th><th>Trades</th><th>Won</th><th>Per $1 lost</th></tr>${E.rows.map(r=>row(...r)).join('')}${s.flow&&!R.n?'':row('Last few weeks, here',`${ss} sessions, too few to trust${R.n?`, ${ptS(R.avg)} points each`:''}`,R.n,R.win,R.pf)}${row('Live on this device',V.n?ptS(V.avg)+' points each':'nothing finished yet',V.n,V.win,V.pf)}</table>
+ const D=recDays(),nd=D.length,ns=`${nd} session${nd===1?'':'s'}`,since=nd?dShort(D[0]):'';
+ const item=s=>{const E=s.ev,na=E.c==='na',R=pstat(eng.T.filter(t=>t.k===s.k&&t.pts!=null)),V=pstat(sets.filter(t=>t.k===s.k&&t.pts!=null)),F=pstat(recList(s.k)),pf=na&&F.n>=50?F.pf:E.pf,tr=n=>`${n} trade${n===1?'':'s'}`;
+  const sub=!nd?E.sub+(V.n?` · ${V.n} live`:''):na?(F.n?`${tr(F.n)} in ${ns}`:`none in ${ns} yet`):E.sub+(F.n?` · ${F.n} since ${since}`:'');
+  return`<details class="rl" data-k="${s.k}"${openK.has(s.k)?' open':''}><summary class="stl"><span class="chip">${s.L}</span><span>${s.n}<small>${sub}</small></span><b class="num ${col(pf)}">${usd(pf)}</b></summary>
+  <table><tr><th>After costs</th><th>Trades</th><th>Won</th><th>Per $1 lost</th></tr>${E.rows.map(r=>row(...r)).join('')}${s.flow?'':row('Last few weeks, replayed',`${ss} sessions, too few to trust${R.n?`, ${ptS(R.avg)} points each`:''}`,R.n,R.win,R.pf)}${isNQ()?row(nd?`Every session since ${since}`:'Every session from now on',nd?`${ns} recorded${F.n?`, ${ptS(F.avg)} points each`:''}${F.n<50?', too few to judge':''}`:'scored after each close, page open or not',F.n,F.win,F.pf):row('Live on this device',V.n?ptS(V.avg)+' points each':'nothing finished yet',V.n,V.win,V.pf)}</table>
   ${ten(E)}<p class="note">${E.x}</p><dl class="kv2"><dt>Entry</dt><dd>${s.rule}</dd><dt>Stop</dt><dd>${s.stop}</dd><dt>Target</dt><dd>${s.tgt}</dd></dl>
   <label class="rule"><input type="checkbox" data-r="${s.k}" ${setOn(s.k)?'checked':''}><span>Alert me when this one triggers</span></label></details>`};
- box.innerHTML=GRP.map(([c,t])=>`<div class="subh g ${c}">${t}</div>`+STR.filter(s=>s.ev.c===c).map(item).join('')).join('')}
+ box.innerHTML=GRP.map(([c,t])=>`<div class="subh g ${c}">${c==='na'&&nd?`Order-flow setups, scored since ${since}`:t}</div>`+STR.filter(s=>s.ev.c===c).map(item).join('')).join('')}
 
 // ---------- copy my results ----------
 function report(){
  const z=t=>new Date(t).toISOString().slice(5,16).replace('T',' '),r1=x=>x==null?'':Math.round(x*10)/10,L=[`NAS100 order flow page: my results. ${new Date().toISOString().slice(0,16)}Z, ${cfg.coin}, cost ${r1(costAt(lastPx||0))} points per round trip. Times are UTC. Points are after costs.`];
  L.push('','LIVE SETUPS (time, setup, side, entry, stop, target, order flow on the entry bar in %, result)');const q=sets.slice(-120);L.push(...(q.length?q.map(s=>[z(s.t+T5),s.k,s.dir>0?'long':'short',r1(s.e),r1(s.sl),s.tl?'trail':s.tp==null?'close':r1(s.tp),s.fl==null?'':s.fl,s.pts!=null?s.pts+' '+s.how:s.x?'not scored':'open'].join(', ')):['none yet']));
  L.push('','REPLAY OF THE LAST FEW WEEKS (setup, trades, % won, average points, made per $1 lost)');for(const s of STR){const R=pstat(eng.T.filter(t=>t.k===s.k&&t.pts!=null));if(R.n)L.push([s.k,R.n,R.win.toFixed(0)+'%',r1(R.avg),R.pf==null?'':R.pf.toFixed(2)].join(', '))}
+ if(recDays().length){L.push('',`EVERY SESSION SINCE ${recDays()[0]}, FROM THE RECORDER: ${recDays().length} sessions (setup, trades, % won, average points, made per $1 lost)`);for(const s of STR){const R=pstat(recList(s.k));if(R.n)L.push([s.k,R.n,R.win.toFixed(0)+'%',r1(R.avg),R.pf==null?'':R.pf.toFixed(2)].join(', '))}}
  const by={};for(const s of plain())if(s.res!=null)(by[s.type]=by[s.type]||[]).push({pts:s.res-costAt(s.px)});L.push('',`SIGNALS ON THE ${cfg.tf} CHART, ${cfg.hor} BARS LATER (signal, count, % won, average)`);for(const k in by){const R=pstat(by[k]);L.push([k,R.n,R.win.toFixed(0)+'%',r1(R.avg)].join(', '))}
  const g=gzStats();L.push('',`GAUGE, 30 MINUTES LATER: buyers in control ${g.up.n} times, right ${g.up.n?(g.up.w/g.up.n*100).toFixed(0):0}%; sellers in control ${g.dn.n} times, right ${g.dn.n?(g.dn.w/g.dn.n*100).toFixed(0):0}%`);
  L.push('','GAUGE READINGS (time, score, price, flow, cvd, vwap, stocks, book, ema, oi, higher tf, move over next 30 min)');for(const r of gz.slice(-240))L.push([z(r[0]),...r.slice(1).map(x=>x==null?'':x)].join(','));
@@ -1287,7 +1352,7 @@ function volProfile(from,to,row){
  const key=from+'|'+to+'|'+row+'|'+bars.length+'|'+(bars[to]?bars[to].ver+'|'+bars[to].v:'');if(key===vpK)return vpC;
  const m=new Map(),add=(p,s,b,e)=>{const r=m.get(p);if(r){r[0]+=s;r[1]+=b;r[2]+=e}else m.set(p,[s,b,e])};
  for(let i=from;i<=to;i++){const b=bars[i];
-  if(b.fp&&!b.est){for(const[p,e]of b.fp)add(rk(Math.floor(p/row+1e-9)*row),e[0],e[1],0)}
+  if(b.fp&&whole(b)){for(const[p,e]of b.fp)add(rk(Math.floor(p/row+1e-9)*row),e[0],e[1],0)}
   else if(b.v>0){const a=Math.floor(b.l/row+1e-9),z=Math.floor(b.h/row+1e-9),cnt=z-a+1,per=b.v/cnt;for(let k=a;k<=z;k++)add(rk(k*row),0,0,per)}}
  const ks=[...m.keys()].sort((a,b)=>a-b);let tot=0,max=0,poc=null;for(const k of ks){const r=m.get(k),t=r[0]+r[1]+r[2];tot+=t;if(t>max){max=t;poc=k}}
  let lo=ks.indexOf(poc),hi=lo,acc=poc!=null?max:0;
@@ -1347,7 +1412,7 @@ function draw(){
   line(b=>b.vw+2*b.sd,rgba(C.vi,.3),[2,4],1);line(b=>b.vw-2*b.sd,rgba(C.vi,.3),[2,4],1);line(b=>b.vw+b.sd,rgba(C.vi,.45),[5,4],1);line(b=>b.vw-b.sd,rgba(C.vi,.45),[5,4],1);line(b=>b.vw,C.vi,[],2)}
  if(cfg.ema){for(const[k,c]of[['e9',C.e9],['e21',C.e21]]){g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();for(let i=from;i<=to;i++){const x=X(i),y=Y(bars[i][k]);i===from?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}g.lineWidth=1}
  // bars
- const rowPx=cfg.row/(hi-lo)*pH,full=cfg.fp&&bw>=58&&rowPx>=11,mini=cfg.fp&&bw>=7&&rowPx>=1.2;
+ const rowPx=cfg.row/(hi-lo)*pH,full=cfg.fp&&bw>=58&&rowPx>=11,mini=cfg.fp&&bw>=16&&rowPx>=1.2;
  const fs=Math.min(12,Math.floor(rowPx-2));
  for(let i=from;i<=to;i++){const b=bars[i],cx=X(i),up=b.c>=b.o,col=up?C.up:C.dn;
   if(b.v===0&&!b.est){g.fillStyle=rgba('#8e98ab',.4);g.fillRect(cx-bw*.3,Y(b.c),bw*.6,1);continue}
@@ -1361,7 +1426,7 @@ function draw(){
    g.textAlign='left';g.textBaseline='alphabetic'}
   else if(A&&mini){const x0=cx-bw/2+(bw>14?3:1),w=bw-(bw>14?4:1);g.fillStyle=col;g.fillRect(cx-bw/2,Y(b.h),1,Y(b.l)-Y(b.h));
    for(const r of A.rows){const t=r.s+r.b;if(!t)continue;const dl=(r.b-r.s)/t;g.fillStyle=r.p===A.poc?rgba(C.acc,.9):rgba(dl>=0?C.up:C.dn,.35+.55*Math.abs(dl));g.fillRect(x0,Y(r.p+cfg.row)+(rowPx>3?.5:0),Math.max(1,t/A.max*w),Math.max(1,rowPx-(rowPx>3?1:0)))}}
-  else{const bwid=Math.max(1,bw*.68);g.fillStyle=b.est?rgba(col,.85):col;g.fillRect(Math.round(cx)-.5,Y(b.h),1,Math.max(1,Y(b.l)-Y(b.h)));const yo=Y(Math.max(b.o,b.c));g.fillRect(cx-bwid/2,yo,bwid,Math.max(1,Y(Math.min(b.o,b.c))-yo))}}
+  else{const bwid=Math.max(1,bw*.68);g.fillStyle=whole(b)?col:rgba(col,.85);g.fillRect(Math.round(cx)-.5,Y(b.h),1,Math.max(1,Y(b.l)-Y(b.h)));const yo=Y(Math.max(b.o,b.c));g.fillRect(cx-bwid/2,yo,bwid,Math.max(1,Y(Math.min(b.o,b.c))-yo))}}
  // engine levels + active setup
  {const SS=curS(),on=SS&&Date.now()<SS.o+SS.len*6e4,R=refDay();
  if(cfg.lv&&(on||R)){g.font='11px Inter,sans-serif';const v=on?SS.va:R.pf,xs=Math.max(0,TX(on?SS.o:R.o+R.len*6e4)),ln=[];if(on&&isFinite(SS.orh)&&Date.now()>=SS.o+T5&&(Date.now()<SS.o+60*6e4||eng.T.some(t=>t.k==='orb'&&t.pts==null)))ln.push(['opening high',SS.orh,'#5fd3ff'],['opening low',SS.orl,'#5fd3ff']);if(!on){const a=dayLine();if(a!=null)ln.push([plotW<520?'buy day above this line':'buy day if it opens above, sell day if below',a,C.acc])}if(v)ln.push(['prior value high',v.vah,C.vi],['prior value low',v.val,C.vi],['prior POC',v.poc,C.vi]);
@@ -1374,10 +1439,10 @@ function draw(){
  // odds: where price has a 50% and 20% chance of getting to before the close
  if(cfg.od&&odc&&lastPx!=null){for(const q of[.5,.2])for(const d of[1,-1]){const p=lastPx+d*dTouch(q,odc.s);if(p<lo||p>hi)continue;const y=Math.round(Y(p))+.5,x=plotW*.86;g.strokeStyle=rgba(C.bl,q===.5?.95:.55);g.lineWidth=q===.5?2:1.3;g.beginPath();g.moveTo(x,y);g.lineTo(plotW,y);g.stroke();g.lineWidth=1;lab(1,(q*100)+'% odds before close',plotW,y,'#9fb8ff',1)}}
  // unfinished auctions
- if(cfg.fp&&bw>=5){g.strokeStyle=C.acc;g.lineWidth=1.3;const dm=(x,y)=>{g.beginPath();g.moveTo(x,y-4);g.lineTo(x+4,y);g.lineTo(x,y+4);g.lineTo(x-4,y);g.closePath();g.stroke()};
+ if(cfg.fp&&bw>=16){g.strokeStyle=C.acc;g.lineWidth=1.3;const dm=(x,y)=>{g.beginPath();g.moveTo(x,y-4);g.lineTo(x+4,y);g.lineTo(x,y+4);g.lineTo(x-4,y);g.closePath();g.stroke()};
   for(let i=from;i<=Math.min(to,n-2);i++){const u=unfin(bars[i]);if(!u)continue;const x=X(i);if(u.h)dm(x,Y(bars[i].h)-7);if(u.l)dm(x,Y(bars[i].l)+7)}g.lineWidth=1}
  // bubbles
- if(cfg.bub&&bigs.length){const tA=bars[from].t;for(const q of bigs){if(q.t<tA)continue;const x=TX(q.t),y=Y(q.px),r=clamp(3+Math.sqrt(q.not/cfg.big)*7,3,26);g.fillStyle=rgba(q.b?C.up:C.dn,.28);g.strokeStyle=rgba(q.b?C.up:C.dn,.9);g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
+ if(cfg.bub&&bigs.length){const tA=bars[from].t,tB=bars[to].t+tfMs,mx=Math.round(clamp(plotW/9,30,110)),put=[];for(const q of bigs.filter(q=>q.t>=tA&&q.t<tB).sort((a,b)=>b.not-a.not)){if(put.length>=mx)break;const x=TX(q.t),y=Y(q.px),r=clamp(3+Math.sqrt(q.not/cfg.big)*7,3,26);if(put.some(c=>Math.hypot(c[0]-x,c[1]-y)<c[2]*.7))continue;put.push([x,y,r]);g.fillStyle=rgba(q.b?C.up:C.dn,.28);g.strokeStyle=rgba(q.b?C.up:C.dn,.9);g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();
   if(r>=12){g.fillStyle=C.ink;g.font='600 10px Inter,sans-serif';g.textAlign='center';g.fillText(fu(q.not),x,y+3.5);g.textAlign='left'}}}
  // Elliott
  if(cfg.ew&&ew){const px=q=>{const i=findBar(q.t);return i<0?null:X(i)};
@@ -1412,7 +1477,7 @@ function draw(){
  let md=0,cmin=Infinity,cmax=-Infinity,has=false;for(let i=from;i<=to;i++){const b=bars[i];if(b.fp){md=Math.max(md,Math.abs(b.d));has=true}if(b.cvd!=null){cmin=Math.min(cmin,b.cvd);cmax=Math.max(cmax,b.cvd)}}
  g.save();g.beginPath();g.rect(0,dT,plotW,sub*2);g.clip();
  const zy=dT+sub/2;g.strokeStyle=C.grid;g.beginPath();g.moveTo(0,zy+.5);g.lineTo(plotW,zy+.5);g.stroke();
- if(md>0)for(let i=from;i<=to;i++){const b=bars[i];if(!b.fp)continue;const h=b.d/md*(sub/2-6);g.fillStyle=b.d>=0?(b.est?rgba(C.up,.45):C.up):(b.est?rgba(C.dn,.45):C.dn);const bwid=Math.max(1,bw*.68);g.fillRect(X(i)-bwid/2,h>=0?zy-h:zy,bwid,Math.max(1,Math.abs(h)));
+ if(md>0)for(let i=from;i<=to;i++){const b=bars[i];if(!b.fp)continue;const h=b.d/md*(sub/2-6);const w=whole(b);g.fillStyle=b.d>=0?(w?C.up:rgba(C.up,.45)):(w?C.dn:rgba(C.dn,.45));const bwid=Math.max(1,bw*.68);g.fillRect(X(i)-bwid/2,h>=0?zy-h:zy,bwid,Math.max(1,Math.abs(h)));
   if(bw>=46){g.fillStyle=C.ink;g.font='10px JetBrains Mono,monospace';g.textAlign='center';g.fillText(fv(b.d),X(i),b.d>=0?zy+12:zy-5);g.textAlign='left'}}
  g.strokeStyle=C.acc;g.lineWidth=1.5;g.beginPath();st0=false;for(let i=from;i<=to;i++){const b=bars[i];if(b.fpi==null){st0=false;continue}const y=zy-clamp(b.fpi*2.5,-1,1)*(sub/2-6);st0?g.lineTo(X(i),y):g.moveTo(X(i),y);st0=true}g.stroke();g.lineWidth=1;
  if(isFinite(cmin)){const r=cmax-cmin||1,cy=v=>cT+sub-6-(v-cmin)/r*(sub-14);g.strokeStyle=C.bl;g.lineWidth=1.6;g.beginPath();let s=false;for(let i=from;i<=to;i++){const b=bars[i];if(b.cvd==null){s=false;continue}s?g.lineTo(X(i),cy(b.cvd)):g.moveTo(X(i),cy(b.cvd));s=true}g.stroke();g.lineWidth=1}
@@ -1469,7 +1534,7 @@ function renderCard(i){
    if(A.stacks.length)why.push(`Stacked ${A.stacks[0].dir>0?'buy':'sell'} imbalances at ${fmtP(A.stacks[0].lo)}–${fmtP(A.stacks[0].hi)}: a zone that may act as ${A.stacks[0].dir>0?'support':'resistance'}.`)}
   why.unshift(Math.abs(dp)<15?'Buyers and sellers were roughly even.':dp>0?(dc>=0?`Buyers were aggressive (${dp.toFixed(0)}% net) and price followed.`:`Buyers were aggressive (${dp.toFixed(0)}% net) but price fell: sellers absorbed them.`):(dc<0?`Sellers were aggressive (${(-dp).toFixed(0)}% net) and price followed.`:`Sellers were aggressive (${(-dp).toFixed(0)}% net) but price rose: buyers absorbed them.`));
   const u=i<bars.length-1?unfin(b):null;if(u&&(u.h||u.l))why.push(`Unfinished auction at the ${u.h&&u.l?'high and low':u.h?'high':'low'} (${fmtP(u.h?b.h:b.l)}): both sides were still trading there.`)}
- else why.push(b.est?'No live order flow for this bar (the page was not open), so only price and volume are shown.':'No trades in this bar.');
+ else why.push(b.est?'No order flow on record for this bar, so only price and volume are shown.':'No trades in this bar.');
  if(b.doi!=null&&b.doi!==0){const q=quad(dc,b.doi);kv.push(['Open interest',`<span style="color:${QN[q][1]}">${b.doi>0?'+':''}${fv(b.doi)}</span>`]);why.push(`${QN[q][0]}: ${QN[q][2]}.`)}
  if(b.rsi!=null&&(b.rsi>70||b.rsi<30))why.push(`RSI ${b.rsi.toFixed(0)}: ${b.rsi>70?'overbought':'oversold'}.`);
  for(const s of sigs)if(s.barT===b.t)why.push(`Signal: ${s.text}`);
@@ -1507,11 +1572,12 @@ setInterval(()=>{
 setInterval(()=>{if(bars.length>40){updEW(false);dirty=true}},5000);
 setInterval(pollCtx,10000);
 setInterval(()=>{idbFlush();renderHist()},5000);
+setInterval(()=>{if(!document.hidden)syncRec()},9e5);
 setInterval(()=>{if(bars.length)calcNPOC()},15000);
 setInterval(()=>{if(!bars.length)return;loadMTF();const r=refDay();if(days.length&&r&&r.len===390&&r.o>days[days.length-1].o&&Date.now()>r.o+396*6e4)again(loadDays)},60000);
 
 renderTF();renderTog();renderRules();renderPA();renderLog();
-window.__of={get eng(){return eng},get bars(){return bars},get B5(){return B5},get days(){return days},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get sets(){return sets},get gz(){return gz},get odc(){return odc},get feeds(){return feeds},get zones(){return zones},get refN(){return refN},set h4c(x){h4c=x},get dcl(){return dcl},set dcl(x){dcl=x},dayLine,dayDir,orbGate,pstat,renderSetList,renderPlan,STR,set days(x){days=x},set B5(x){B5=x},redraw(){dirty=true;renderPill();renderActive()},zigzag,ewCount,runEngine,setDays,nyCal,sessInfo,oddsNow,pTouch,refill,report,runSetups,costAt,sigAt,adrAt,valueArea,dir4};
+window.__of={get eng(){return eng},get bars(){return bars},get B5(){return B5},get days(){return days},get ew(){return ew},get lvl(){return lvl},get sigs(){return sigs},get sets(){return sets},get gz(){return gz},get odc(){return odc},get feeds(){return feeds},get zones(){return zones},get refN(){return refN},set h4c(x){h4c=x},get dcl(){return dcl},set dcl(x){dcl=x},dayLine,dayDir,orbGate,syncRec,resyncRec,recList,mergeRec,reflow,get rec(){return rec},get trades(){return trades},get bigs(){return bigs},get oiS(){return oiS},get recMin(){return recMin},pstat,renderSetList,renderPlan,STR,set days(x){days=x},set B5(x){B5=x},redraw(){dirty=true;renderPill();renderActive()},zigzag,ewCount,runEngine,setDays,nyCal,sessInfo,oddsNow,pTouch,refill,report,runSetups,costAt,sigAt,adrAt,valueArea,dir4};
 start();
 }
 </script>
